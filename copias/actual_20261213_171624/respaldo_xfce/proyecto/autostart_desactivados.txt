@@ -1,0 +1,2 @@
+/home/labpc/.config/autostart/localsearch-3.desktop
+/home/labpc/.config/autostart/xiccd.desktop

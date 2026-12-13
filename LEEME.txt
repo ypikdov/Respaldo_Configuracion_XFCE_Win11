@@ -1,0 +1,57 @@
+# Perfil ligero de XFCE inspirado en Windows 11
+
+El restaurador usa la copia más reciente de `copias/actual_*/`. Recupera el
+Inicio propio, el centrado de la barra, los lanzadores, la bandeja auxiliar,
+los ajustes rápidos, las notificaciones, el fondo, los iconos, los cursores
+y los atajos de XFCE y de su terminal.
+
+## Restaurar
+
+Desde esta carpeta, ejecuta con tu cuenta normal:
+
+    bash restaurar_respaldo.sh
+
+Si XFCE está activo, se recarga el panel directamente en la sesión.
+Con la sesión gráfica cerrada, el diseño se carga al volver a entrar.
+Para verificar el respaldo y ver los destinos sin escribir en la cuenta:
+
+    bash restaurar_respaldo.sh --simular
+
+El restaurador comprueba la suma SHA-256 antes de aplicar la copia. Guarda los
+elementos que sustituye bajo `~/.local/state/xfce-win11/` y muestra su ruta
+al ejecutar. Se requiere Python con `tarfile.data_filter` y los complementos
+de XFCE del perfil. La bandeja y los atajos de ventanas usan X11.
+
+La operación trabaja en la cuenta de usuario. La información de disco,
+servicios, arranque y USB está en `estado_sistema.json` y en la sección
+`sistema/` del archivo comprimido para consulta. La restauración visual
+excluye también las tareas de precarga de la cuenta.
+
+## Atajos del perfil
+
+| Atajo | Acción |
+| --- | --- |
+| Win izquierda o Ctrl+Esc | Abrir Inicio |
+| Win+S | Buscar aplicaciones |
+| Win+E | Abrir Thunar |
+| Win+R | Ejecutar un comando |
+| Win+I | Abrir Configuración |
+| Win+L | Bloquear la sesión |
+| Win+P | Elegir la configuración de pantallas |
+| Win+D | Mostrar u ocultar el escritorio |
+| Win+Izquierda/Derecha | Acoplar a la mitad de la pantalla |
+| Win+Arriba / Win+Abajo | Maximizar / restaurar o minimizar |
+| Win+Ctrl+Izquierda/Derecha | Cambiar de espacio de trabajo |
+| Win+Mayús+S | Seleccionar una región para capturar |
+| Win+V | Abrir el historial de Clipman |
+| Ctrl+Mayús+Esc | Abrir el administrador de tareas |
+| Ctrl+Alt+T | Abrir la Terminal de XFCE en la carpeta personal |
+| Ctrl+C / Ctrl+V en XFCE Terminal | Copiar una selección / pegar |
+| Ctrl+Mayús+C en XFCE Terminal | Interrumpir un comando |
+
+## Copias anteriores
+
+La copia actual está en `copias/actual_20261213_171624/`. Su archivo
+`CAMBIOS.md` contiene el inventario y la comparación con el respaldo de
+origen. El archivo comprimido de la raíz y las carpetas `antes_*` de
+`copias/` conservan los estados anteriores.

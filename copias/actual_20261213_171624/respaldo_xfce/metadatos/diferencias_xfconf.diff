@@ -1,0 +1,261 @@
+--- antes_mejoras_20261213_162546/xfce4-keyboard-shortcuts.xml
++++ actual/xfce4-keyboard-shortcuts.xml
+@@ -45,7 +45,7 @@
+         <property name="startup-notify" type="bool" value="true"/>
+       </property>
+       <property name="Print" type="string" value="xfce4-screenshooter"/>
+-      <property name="&lt;Primary&gt;Escape" type="string" value="xfce4-popup-whiskermenu --center"/>
++      <property name="&lt;Primary&gt;Escape" type="string" value="/home/labpc/.local/share/xfce-win11/win11_inicio.sh"/>
+       <property name="&lt;Shift&gt;Print" type="string" value="xfce4-screenshooter -r"/>
+       <property name="&lt;Primary&gt;&lt;Alt&gt;Delete" type="string" value="xfce4-session-logout"/>
+       <property name="&lt;Alt&gt;&lt;Super&gt;s" type="string" value="orca"/>
+@@ -70,6 +70,9 @@
+       <property name="&lt;Super&gt;Right" type="string" value="/usr/bin/python3 -B /home/labpc/.local/share/xfce-win11/win11_ventanas.py right"/>
+       <property name="&lt;Super&gt;Up" type="string" value="/usr/bin/python3 -B /home/labpc/.local/share/xfce-win11/win11_ventanas.py up"/>
+       <property name="&lt;Super&gt;Down" type="string" value="/usr/bin/python3 -B /home/labpc/.local/share/xfce-win11/win11_ventanas.py down"/>
++      <property name="XF86AudioRaiseVolume" type="string" value="wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"/>
++      <property name="XF86AudioLowerVolume" type="string" value="wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"/>
++      <property name="XF86AudioMute" type="string" value="wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"/>
+     </property>
+   </property>
+   <property name="xfwm4" type="empty">
+--- antes_mejoras_20261213_162546/xfce4-notifyd.xml
++++ actual/xfce4-notifyd.xml
+@@ -7,6 +7,7 @@
+       <value type="string" value="chatgpt"/>
+       <value type="string" value="org.freedesktop.network-manager-applet"/>
+       <value type="string" value="pi-desktop"/>
++      <value type="string" value="Xfce volume control"/>
+       <value type="string" value="xfce4-settings-helper"/>
+     </property>
+   </property>
+--- antes_mejoras_20261213_162546/xfce4-panel.xml
++++ actual/xfce4-panel.xml
+@@ -25,31 +25,31 @@
+         <value type="int" value="2"/>
+         <value type="int" value="3"/>
+         <value type="int" value="42"/>
+-        <value type="int" value="43"/>
+-        <value type="int" value="37"/>
+-        <value type="int" value="38"/>
+-        <value type="int" value="33"/>
+-        <value type="int" value="20"/>
++        <value type="int" value="47"/>
++        <value type="int" value="49"/>
++        <value type="int" value="46"/>
+         <value type="int" value="8"/>
+-        <value type="int" value="31"/>
++        <value type="int" value="48"/>
+       </property>
+       <property name="enable-struts" type="bool" value="true"/>
+       <property name="autohide-behavior" type="uint" value="0"/>
+     </property>
+     <property name="panel-2" type="empty">
+       <property name="output-name" type="string" value="Automatic"/>
+-      <property name="position" type="string" value="p=0;x=1003;y=687"/>
++      <property name="position" type="string" value="p=0;x=1190;y=691"/>
+       <property name="position-locked" type="bool" value="true"/>
+-      <property name="size" type="uint" value="48"/>
++      <property name="size" type="uint" value="40"/>
+       <property name="length" type="double" value="1"/>
+       <property name="length-adjust" type="bool" value="true"/>
+       <property name="enable-struts" type="bool" value="false"/>
+       <property name="plugin-ids" type="array">
+         <value type="int" value="44"/>
+         <value type="int" value="6"/>
++        <value type="int" value="20"/>
+         <value type="int" value="45"/>
+       </property>
+       <property name="autohide-behavior" type="uint" value="2"/>
++      <property name="icon-size" type="uint" value="16"/>
+     </property>
+   </property>
+   <property name="plugins" type="empty">
+@@ -61,6 +61,7 @@
+     <property name="plugin-2" type="string" value="tasklist">
+       <property name="grouping" type="uint" value="1"/>
+       <property name="show-labels" type="bool" value="false"/>
++      <property name="show-handle" type="bool" value="false"/>
+     </property>
+     <property name="plugin-3" type="string" value="separator">
+       <property name="expand" type="bool" value="true"/>
+@@ -73,10 +74,15 @@
+     </property>
+     <property name="plugin-6" type="string" value="systray">
+       <property name="square-icons" type="bool" value="true"/>
+-      <property name="icon-size" type="int" value="21"/>
++      <property name="icon-size" type="int" value="16"/>
+       <property name="size-max" type="int" value="24"/>
+       <property name="menu-is-primary" type="bool" value="false"/>
+       <property name="known-legacy-items" type="array">
++        <value type="string" value="la conexión de red inalámbrica a «ypikdov 2.4g» está activa: ypikdov 2.4g (85%)"/>
++        <value type="string" value="la conexión de red inalámbrica a «ypikdov 2.4g» está activa: ypikdov 2.4g (82%)"/>
++        <value type="string" value="la conexión de red inalámbrica a «ypikdov 2.4g» está activa: ypikdov 2.4g (80%)"/>
++        <value type="string" value="la conexión de red inalámbrica a «ypikdov 2.4g» está activa: ypikdov 2.4g (79%)"/>
++        <value type="string" value="la conexión de red inalámbrica a «ypikdov 2.4g» está activa: ypikdov 2.4g (86%)"/>
+         <value type="string" value="la conexión de red inalámbrica a «ypikdov 2.4g» está activa: ypikdov 2.4g (84%)"/>
+         <value type="string" value="miniaplicación gestor de la red"/>
+         <value type="string" value="la conexión de red inalámbrica a «ypikdov 2.4g» está activa: ypikdov 2.4g (92%)"/>
+@@ -100,10 +106,10 @@
+       <property name="digital-layout" type="uint" value="1"/>
+       <property name="tooltip-format" type="string" value="%x"/>
+       <property name="show-week-numbers" type="bool" value="false"/>
+-      <property name="digital-date-format" type="string" value="%d/%m/%Y"/>
+-      <property name="digital-time-format" type="string" value="%l:%M %p"/>
+-      <property name="digital-date-font" type="string" value="Sans 9"/>
+-      <property name="digital-time-font" type="string" value="Sans 10"/>
++      <property name="digital-date-format" type="string" value="%-d/%m/%Y"/>
++      <property name="digital-time-format" type="string" value="%-I:%M %p"/>
++      <property name="digital-date-font" type="string" value="Inter 9"/>
++      <property name="digital-time-font" type="string" value="Inter 9"/>
+     </property>
+     <property name="plugin-19" type="string" value="whiskermenu">
+       <property name="category-icon-size" type="int" value="1"/>
+@@ -111,12 +117,12 @@
+       <property name="button-single-row" type="bool" value="true"/>
+       <property name="launcher-icon-size" type="int" value="2"/>
+       <property name="menu-width" type="int" value="660"/>
+-      <property name="position-categories-horizontal" type="bool" value="false"/>
++      <property name="position-categories-horizontal" type="bool" value="true"/>
+       <property name="position-profile-alternate" type="bool" value="true"/>
+       <property name="position-search-alternate" type="bool" value="false"/>
+       <property name="recent-items-max" type="int" value="8"/>
+       <property name="hover-switch-category" type="bool" value="false"/>
+-      <property name="menu-height" type="int" value="510"/>
++      <property name="menu-height" type="int" value="560"/>
+       <property name="position-categories-alternate" type="bool" value="false"/>
+       <property name="position-commands-alternate" type="bool" value="false"/>
+       <property name="menu-opacity" type="int" value="100"/>
+@@ -140,7 +146,7 @@
+       <property name="show-command-logout" type="bool" value="false"/>
+       <property name="show-command-menueditor" type="bool" value="false"/>
+       <property name="show-command-shutdown" type="bool" value="true"/>
+-      <property name="confirm-session-command" type="bool" value="true"/>
++      <property name="confirm-session-command" type="bool" value="false"/>
+       <property name="show-button-icon" type="bool" value="false"/>
+       <property name="show-button-title" type="bool" value="true"/>
+       <property name="button-title" type="string" value="​"/>
+@@ -154,6 +160,8 @@
+         <value type="string" value="xfce4-terminal.desktop"/>
+         <value type="string" value="xfce4-terminal-settings.desktop"/>
+       </property>
++      <property name="command-shutdown" type="string" value="python3 -B /home/labpc/.local/share/xfce-win11/win11_energia.py"/>
++      <property name="category-show-name" type="bool" value="false"/>
+     </property>
+     <property name="plugin-20" type="string" value="notification-plugin"/>
+     <property name="plugin-30" type="string" value="separator">
+@@ -198,11 +206,11 @@
+     </property>
+     <property name="plugin-40" type="string" value="separator">
+       <property name="style" type="uint" value="0"/>
+-      <property name="expand" type="bool" value="true"/>
++      <property name="expand" type="bool" value="false"/>
+     </property>
+     <property name="plugin-41" type="string" value="separator">
+       <property name="style" type="uint" value="0"/>
+-      <property name="expand" type="bool" value="true"/>
++      <property name="expand" type="bool" value="false"/>
+     </property>
+     <property name="plugin-42" type="string" value="separator">
+       <property name="style" type="uint" value="0"/>
+@@ -219,5 +227,9 @@
+     <property name="plugin-45" type="string" value="separator">
+       <property name="style" type="uint" value="0"/>
+     </property>
++    <property name="plugin-46" type="string" value="genmon"/>
++    <property name="plugin-47" type="string" value="genmon"/>
++    <property name="plugin-48" type="string" value="genmon"/>
++    <property name="plugin-49" type="string" value="genmon"/>
+   </property>
+ </channel>
+--- antes_mejoras_20261213_162546/xfwm4.xml
++++ actual/xfwm4.xml
+@@ -6,7 +6,7 @@
+     <property name="borderless_maximize" type="bool" value="true"/>
+     <property name="box_move" type="bool" value="false"/>
+     <property name="box_resize" type="bool" value="false"/>
+-    <property name="button_layout" type="string" value="O|HMC"/>
++    <property name="button_layout" type="string" value="|HMC"/>
+     <property name="button_offset" type="int" value="0"/>
+     <property name="button_spacing" type="int" value="0"/>
+     <property name="click_to_focus" type="bool" value="true"/>
+@@ -35,7 +35,7 @@
+     <property name="mousewheel_rollup" type="bool" value="true"/>
+     <property name="move_opacity" type="int" value="100"/>
+     <property name="placement_mode" type="string" value="center"/>
+-    <property name="placement_ratio" type="int" value="20"/>
++    <property name="placement_ratio" type="int" value="100"/>
+     <property name="popup_opacity" type="int" value="100"/>
+     <property name="prevent_focus_stealing" type="bool" value="false"/>
+     <property name="raise_delay" type="int" value="250"/>
+@@ -48,12 +48,12 @@
+     <property name="shadow_delta_height" type="int" value="0"/>
+     <property name="shadow_delta_width" type="int" value="0"/>
+     <property name="shadow_delta_x" type="int" value="0"/>
+-    <property name="shadow_delta_y" type="int" value="-3"/>
+-    <property name="shadow_opacity" type="int" value="50"/>
++    <property name="shadow_delta_y" type="int" value="2"/>
++    <property name="shadow_opacity" type="int" value="35"/>
+     <property name="show_app_icon" type="bool" value="false"/>
+     <property name="show_dock_shadow" type="bool" value="false"/>
+     <property name="show_frame_shadow" type="bool" value="true"/>
+-    <property name="show_popup_shadow" type="bool" value="false"/>
++    <property name="show_popup_shadow" type="bool" value="true"/>
+     <property name="snap_resist" type="bool" value="false"/>
+     <property name="snap_to_border" type="bool" value="true"/>
+     <property name="snap_to_windows" type="bool" value="false"/>
+@@ -61,8 +61,8 @@
+     <property name="vblank_mode" type="string" value="auto"/>
+     <property name="theme" type="string" value="Win11-Light"/>
+     <property name="tile_on_move" type="bool" value="true"/>
+-    <property name="title_alignment" type="string" value="center"/>
+-    <property name="title_font" type="string" value="Sans Bold 9"/>
++    <property name="title_alignment" type="string" value="left"/>
++    <property name="title_font" type="string" value="Inter 9"/>
+     <property name="title_horizontal_offset" type="int" value="0"/>
+     <property name="titleless_maximize" type="bool" value="false"/>
+     <property name="title_shadow_active" type="string" value="false"/>
+@@ -72,7 +72,7 @@
+     <property name="toggle_workspaces" type="bool" value="false"/>
+     <property name="unredirect_overlays" type="bool" value="true"/>
+     <property name="urgent_blink" type="bool" value="false"/>
+-    <property name="use_compositing" type="bool" value="false"/>
++    <property name="use_compositing" type="bool" value="true"/>
+     <property name="workspace_count" type="int" value="4"/>
+     <property name="wrap_cycle" type="bool" value="true"/>
+     <property name="wrap_layout" type="bool" value="true"/>
+--- antes_mejoras_20261213_162546/xsettings.xml
++++ actual/xsettings.xml
+@@ -15,24 +15,24 @@
+   </property>
+   <property name="Xft" type="empty">
+     <property name="DPI" type="empty"/>
+-    <property name="Antialias" type="empty"/>
+-    <property name="Hinting" type="empty"/>
+-    <property name="HintStyle" type="empty"/>
+-    <property name="RGBA" type="empty"/>
++    <property name="Antialias" type="int" value="1"/>
++    <property name="Hinting" type="int" value="1"/>
++    <property name="HintStyle" type="string" value="hintslight"/>
++    <property name="RGBA" type="string" value="rgb"/>
+   </property>
+   <property name="Gtk" type="empty">
+     <property name="CanChangeAccels" type="empty"/>
+     <property name="ColorPalette" type="empty"/>
+-    <property name="FontName" type="empty"/>
++    <property name="FontName" type="string" value="Inter 9.5"/>
+     <property name="MonospaceFontName" type="empty"/>
+     <property name="IconSizes" type="empty"/>
+     <property name="KeyThemeName" type="empty"/>
+     <property name="MenuImages" type="empty"/>
+     <property name="ButtonImages" type="empty"/>
+     <property name="MenuBarAccel" type="empty"/>
+-    <property name="CursorThemeName" type="empty"/>
+-    <property name="CursorThemeSize" type="empty"/>
+-    <property name="DecorationLayout" type="string" value="icon,menu:minimize,maximize,close"/>
++    <property name="CursorThemeName" type="string" value="Fluent-dark-cursors"/>
++    <property name="CursorThemeSize" type="int" value="24"/>
++    <property name="DecorationLayout" type="string" value=":minimize,maximize,close"/>
+     <property name="DialogsUseHeader" type="empty"/>
+     <property name="TitlebarMiddleClick" type="empty"/>
+     <property name="EnableAnimations" type="bool" value="false"/>

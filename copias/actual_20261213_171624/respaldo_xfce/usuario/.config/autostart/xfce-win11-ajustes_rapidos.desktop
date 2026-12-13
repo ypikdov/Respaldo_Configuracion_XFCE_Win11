@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Win11 ajustes_rapidos
+Exec=env WIN11_INICIO_OCULTO=1 python3 -B /home/labpc/.local/share/xfce-win11/win11_ajustes_rapidos.py
+X-GNOME-Autostart-enabled=true
+NoDisplay=true

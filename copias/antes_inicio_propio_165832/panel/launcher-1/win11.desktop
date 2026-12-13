@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Navegador web
+Icon=firefox
+Exec=exo-open --launch WebBrowser
+StartupNotify=true
+Comment=
+Path=
+Terminal=false

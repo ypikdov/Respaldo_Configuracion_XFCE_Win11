@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Tecla Inicio
+OnlyShowIn=XFCE;
+Exec="/home/labpc/.local/share/xfce-win11/xcape" -t 500 -e "Super_L=Control_L|Escape"

@@ -1,0 +1,10 @@
+[Unit]
+Description=Precargar archivos de Mousepad y XFCE Terminal en la caché del disco
+
+[Service]
+Type=oneshot
+Nice=15
+IOSchedulingClass=idle
+ExecCondition=/usr/bin/test -r /usr/bin/mousepad -a -r /usr/lib/x86_64-linux-gnu/libmousepad.so.0 -a -r /usr/bin/xfce4-terminal
+ExecStart=/usr/bin/cat /usr/bin/mousepad /usr/lib/x86_64-linux-gnu/libmousepad.so.0 /usr/bin/xfce4-terminal
+StandardOutput=null

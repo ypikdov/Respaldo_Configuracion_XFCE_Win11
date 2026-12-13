@@ -1,0 +1,101 @@
+.xfce4-panel.background {
+    background-color: #f0f4fa;
+    background-image: none;
+    border-top: 1px solid #d2dbe8;
+    color: #213044;
+}
+
+.xfce4-panel button {
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    box-shadow: none;
+    color: #213044;
+    margin: 4px 2px;
+    padding: 4px 8px;
+    transition: none;
+}
+
+.xfce4-panel button:hover {
+    background-color: #e0e8f5;
+}
+
+.xfce4-panel button:active,
+.xfce4-panel button:checked {
+    background-color: #d9e5f6;
+}
+
+.xfce4-panel .tasklist button {
+    border-bottom: 2px solid #7c8da5;
+    margin: 5px 2px;
+}
+
+.xfce4-panel .tasklist button:checked {
+    border-bottom-color: #2563a8;
+}
+
+.xfce4-panel .tasklist button.minimized image {
+    opacity: 1;
+    -gtk-icon-effect: none;
+}
+
+.xfce4-panel #systray-6 button,
+.xfce4-panel #sn-button,
+.xfce4-panel #pulseaudio-button,
+.xfce4-panel #notification-plugin-20 button,
+.xfce4-panel button#xfce4-notification-plugin,
+.xfce4-panel #xfce4-notification-plugin button {
+    margin: 4px 0;
+    padding: 4px 3px;
+    min-width: 24px;
+}
+
+.xfce4-panel #clock-button {
+    margin: 4px 0;
+    padding: 2px 5px;
+}
+
+.xfce4-panel #showdesktop-button {
+    margin: 4px 0;
+    border-left: 1px solid #d2dbe8;
+    border-radius: 0;
+    padding: 0 2px;
+    min-width: 0;
+}
+
+.xfce4-panel #whiskermenu-button {
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    border: 0;
+    opacity: 0;
+}
+
+#whiskermenu-window {
+    background-color: #f0f4fa;
+    color: #213044;
+}
+
+#whiskermenu-window entry {
+    margin: 4px 6px;
+    padding: 5px 10px;
+    min-height: 30px;
+    border: 1px solid #bccbe0;
+    border-bottom: 2px solid #2563a8;
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: none;
+    transition: none;
+}
+
+#whiskermenu-window iconview {
+    background-color: #f0f4fa;
+    color: #213044;
+    padding: 8px;
+}
+
+#whiskermenu-window button {
+    border-radius: 7px;
+    box-shadow: none;
+    transition: none;
+}

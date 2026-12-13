@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=MTKClient
+Comment=MediaTek bootrom/preloader client (flasheo y servicio de equipos propios)
+Exec=/home/labpc/Escritorio/CELULARES/MTKClient.sh
+Icon=/home/labpc/Escritorio/CELULARES/mtkclient/mtkclient/gui/images/logo_256.png
+Terminal=false
+Categories=Utility;

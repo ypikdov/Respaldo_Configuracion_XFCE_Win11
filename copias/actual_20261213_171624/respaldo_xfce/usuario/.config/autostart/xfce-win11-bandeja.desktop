@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Plegar bandeja secundaria
+OnlyShowIn=XFCE;
+Exec=/usr/bin/python3 -B "/home/labpc/.local/share/xfce-win11/win11_bandeja.py" --hide

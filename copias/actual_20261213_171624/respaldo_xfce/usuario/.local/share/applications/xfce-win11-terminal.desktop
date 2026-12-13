@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal de XFCE
+Comment=Abre la terminal en la carpeta personal
+Icon=utilities-terminal
+Exec=/usr/bin/xfce4-terminal --working-directory "/home/labpc"
+Terminal=false
+StartupNotify=true
+Categories=System;TerminalEmulator;

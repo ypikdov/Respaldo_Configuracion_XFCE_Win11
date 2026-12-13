@@ -1,0 +1,16 @@
+/home/labpc/.local/share/icons/Win11/apps/scalable/mini.xterm.svg
+/home/labpc/.local/share/icons/Win11/apps/scalable/xterm.svg
+/home/labpc/.local/share/icons/Win11/apps/scalable/org.xfce.parole.svg
+/home/labpc/.local/share/icons/Win11/apps/scalable/parole.svg
+/home/labpc/.local/share/icons/Win11/apps/scalable/synaptic.svg
+/home/labpc/.local/share/icons/Win11/apps/scalable/org.xfce.about.svg
+/home/labpc/.local/share/icons/Win11/apps/scalable/org.xfce.notes.svg
+/home/labpc/.local/share/icons/Win11/apps/scalable/xfce-sensors.svg
+/home/labpc/.local/share/icons/Win11/apps/scalable/io.github.quodlibet.QuodLibet.svg
+/home/labpc/.local/share/icons/Win11/apps/scalable/quodlibet.svg
+/home/labpc/.local/share/icons/Win11/actions/22/system-shutdown.svg
+/home/labpc/.local/share/icons/Win11/actions/24/system-shutdown.svg
+/home/labpc/.local/share/icons/Win11/actions/32/system-shutdown.svg
+/home/labpc/.local/share/icons/Win11/status/16/system-shutdown.svg
+/home/labpc/.local/share/icons/Win11/status/22/system-shutdown.svg
+/home/labpc/.local/share/icons/Win11/status/24/system-shutdown.svg

@@ -1,0 +1,9 @@
+[Unit]
+Description=Precargar aplicaciones ligeras después de iniciar XFCE
+
+[Timer]
+OnStartupSec=60s
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

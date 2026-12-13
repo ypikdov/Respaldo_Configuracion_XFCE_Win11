@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Iconos secundarios
+Icon=pan-up-symbolic
+StartupNotify=false
+Exec=/usr/bin/python3 -B "/home/labpc/.local/share/xfce-win11/win11_bandeja.py"

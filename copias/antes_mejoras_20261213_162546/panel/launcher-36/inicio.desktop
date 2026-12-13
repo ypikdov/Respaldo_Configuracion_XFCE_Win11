@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Inicio
+Icon=start-here-symbolic
+Exec=xfce4-popup-whiskermenu --center
+StartupNotify=false

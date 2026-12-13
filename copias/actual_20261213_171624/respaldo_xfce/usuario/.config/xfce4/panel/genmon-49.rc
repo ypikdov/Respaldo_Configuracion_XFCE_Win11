@@ -1,0 +1,6 @@
+Command=bash /home/labpc/.local/share/xfce-win11/win11_idioma.sh
+UseLabel=0
+Text=
+UpdatePeriod=5000
+Font=Inter 8.5
+

@@ -1,0 +1,61 @@
+# Perfil ligero de XFCE inspirado en Windows 11
+
+El restaurador instala un tema claro, iconos, fondo estático y una barra inferior
+fija. La barra usa el panel nativo de XFCE y agrupa las ventanas por aplicación.
+Los iconos de inicio, lanzadores y ventanas se sitúan entre separadores
+flexibles. Su posición exacta varía con el número de ventanas y de iconos de
+bandeja. Whisker abre Inicio centrado, con búsqueda arriba, favoritos en cuadrícula
+y el botón de apagado abajo. Si falta, se usa el menú de XFCE. La flecha
+de la barra abre una bandeja auxiliar arriba con los iconos secundarios.
+
+## Instalar
+
+Desde la carpeta del respaldo, puedes comprobar qué archivos se prepararían.
+
+    bash restaurar_respaldo.sh --simular
+
+Para aplicar el perfil, cierra la sesión gráfica. Abre una consola de texto
+con Ctrl+Alt+F3, entra con tu usuario normal y ejecuta:
+
+    cd "$HOME/Descargas/Respaldo_Configuracion_XFCE_Win11"
+    bash restaurar_respaldo.sh
+
+Después vuelve al inicio gráfico e inicia sesión. Se requiere Python con
+tarfile.data_filter (incluido en Python 3.12 y en algunas versiones anteriores
+actualizadas). Los atajos de ventana requieren X11 y las bibliotecas de Python GTK 3 y Wnck 3.
+Win sola usa xcape si está disponible. Ctrl+Esc abre Inicio en cualquier caso.
+Win+V requiere Clipman y los controles de volumen y avisos dependen de los
+complementos de XFCE instalados.
+
+| Atajo | Acción |
+| --- | --- |
+| Win izquierda o Ctrl+Esc | Abrir Inicio |
+| Win+S | Buscar aplicaciones |
+| Win+E | Abrir Thunar |
+| Win+R | Ejecutar un comando |
+| Win+I | Abrir Configuración |
+| Win+L | Bloquear la sesión |
+| Win+P | Elegir la configuración de pantallas |
+| Win+D | Mostrar u ocultar el escritorio |
+| Win+Izquierda/Derecha | Acoplar a la mitad de la pantalla |
+| Win+Arriba / Win+Abajo | Maximizar / restaurar o minimizar |
+| Win+Ctrl+Izquierda/Derecha | Cambiar de espacio de trabajo |
+| Win+Mayús+S | Seleccionar una región para capturar |
+| Win+V | Abrir el historial de Clipman, si está instalado |
+| Ctrl+Mayús+Esc | Abrir el administrador de tareas |
+
+El fondo es fijo, el menú es opaco y el selector de ventanas prescinde de
+miniaturas. Se usa la configuración de composición que ya tenga XFCE. El
+instalador funciona sin sudo y deja fuera los ajustes globales de memoria,
+red, servicios y LightDM del respaldo histórico.
+
+El instalador sustituye la configuración y los lanzadores del panel. Conserva
+las preferencias ajenas al perfil en los demás canales de XFCE y hace una
+copia de cada archivo o carpeta sustituido. La ruta de la copia se muestra
+al instalar. Su archivo rutas.txt indica dónde volver a colocar cada elemento
+con la sesión gráfica cerrada. Una entrada sin copia corresponde a un
+archivo nuevo del perfil.
+
+El archivo comprimido original conserva los accesos directos personales y
+las demás variantes del tema. El perfil instala únicamente los recursos
+necesarios para el escritorio claro.

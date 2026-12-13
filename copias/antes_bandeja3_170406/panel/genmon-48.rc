@@ -1,0 +1,5 @@
+Command=echo "<img>/home/labpc/.local/share/xfce-win11/franja.png</img><click>/usr/bin/python3 -B /home/labpc/.local/share/xfce-win11/win11_ventanas.py desktop</click><tool>Mostrar escritorio</tool>"
+UseLabel=0
+Text=
+UpdatePeriod=60000
+Font=Inter 9

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Explorador de archivos
+Icon=system-file-manager
+Exec=thunar
+StartupNotify=true

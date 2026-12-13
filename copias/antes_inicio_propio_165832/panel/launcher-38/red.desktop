@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Conexiones de red
+Icon=network-wireless-symbolic
+Exec=nm-connection-editor
+StartupNotify=true

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Inicio
+Icon=start-here-symbolic
+Exec=/home/labpc/.local/share/xfce-win11/win11_inicio.sh
+StartupNotify=false

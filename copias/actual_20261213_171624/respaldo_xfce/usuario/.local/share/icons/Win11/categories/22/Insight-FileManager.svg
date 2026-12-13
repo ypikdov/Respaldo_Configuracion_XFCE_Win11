@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Filter for soft ambient shadow -->
+    <filter id="fluent-shadow" x="0" y="2" width="64" height="62" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#000000" flood-opacity="0.25"/>
+    </filter>
+    
+    <!-- Back folder gradient -->
+    <linearGradient id="backFolderGrad" x1="6" y1="10" x2="58" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E59D00"/>
+      <stop offset="100%" stop-color="#C27D00"/>
+    </linearGradient>
+
+    <!-- Document sheet gradient -->
+    <linearGradient id="sheetGrad" x1="12" y1="14" x2="52" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E8ECEF"/>
+    </linearGradient>
+
+    <!-- Front folder flap gradient -->
+    <linearGradient id="frontFlapGrad" x1="4" y1="20" x2="60" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFD644"/>
+      <stop offset="40%" stop-color="#FFBA18"/>
+      <stop offset="100%" stop-color="#F29900"/>
+    </linearGradient>
+
+    <!-- Front highlight on folder flap -->
+    <linearGradient id="flapHighlight" x1="6" y1="22" x2="58" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.0"/>
+    </linearGradient>
+
+    <!-- Windows 11 Explorer Iconic Blue Clip / Tag -->
+    <linearGradient id="blueClipGrad" x1="16" y1="18" x2="28" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38B6FF"/>
+      <stop offset="50%" stop-color="#0078D4"/>
+      <stop offset="100%" stop-color="#005A9E"/>
+    </linearGradient>
+  </defs>
+
+  <g filter="url(#fluent-shadow)">
+    <!-- 1. BACK FOLDER BASE WITH TAB -->
+    <path d="M6 14C6 11.7909 7.79086 10 10 10H23.5C25.3 10 26.9 10.9 27.8 12.4L30.2 16H54C56.2091 16 58 17.7909 58 20V48C58 50.2091 56.2091 52 54 52H10C7.79086 52 6 50.2091 6 48V14Z" fill="url(#backFolderGrad)"/>
+
+    <!-- 2. DOCUMENT PAPER INSERT INSIDE FOLDER -->
+    <rect x="12" y="15" width="40" height="24" rx="2.5" fill="url(#sheetGrad)"/>
+    <!-- Document subtle lines -->
+    <rect x="16" y="19" width="16" height="2" rx="1" fill="#CBD5E1"/>
+    <rect x="16" y="24" width="24" height="2" rx="1" fill="#E2E8F0"/>
+    <rect x="16" y="29" width="20" height="2" rx="1" fill="#E2E8F0"/>
+
+    <!-- 3. ICONIC WINDOWS 11 BLUE ACRYLIC CLIP -->
+    <rect x="18" y="13" width="12" height="28" rx="2.5" fill="url(#blueClipGrad)"/>
+    <path d="M19 14.5H29" stroke="#93D5FF" stroke-width="1" stroke-linecap="round"/>
+
+    <!-- 4. FRONT FOLDER FLAP -->
+    <path d="M4 25.5C4 23.0147 6.01472 21 8.5 21H55.5C57.9853 21 60 23.0147 60 25.5V49.5C60 51.9853 57.9853 54 55.5 54H8.5C6.01472 54 4 51.9853 4 49.5V25.5Z" fill="url(#frontFlapGrad)"/>
+    
+    <!-- Top inner highlight of flap -->
+    <path d="M6 23C6 22.4477 6.44772 22 7 22H57C57.5523 22 58 22.4477 58 23C58 23.5523 57.5523 24 57 24H7C6.44772 24 6 23.5523 6 23Z" fill="url(#flapHighlight)"/>
+  </g>
+</svg>

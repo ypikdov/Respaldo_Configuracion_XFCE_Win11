@@ -1,0 +1,6 @@
+Command=echo "<img>/home/labpc/.local/share/xfce-win11/flecha.png</img><click>/usr/bin/python3 -B /home/labpc/.local/share/xfce-win11/win11_bandeja.py</click><tool>Mostrar iconos ocultos</tool>"
+UseLabel=0
+Text=
+UpdatePeriod=60000
+Font=Inter 9
+
