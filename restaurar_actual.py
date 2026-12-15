@@ -22,7 +22,14 @@ ARCHIVE = "respaldo_xfce.tar.gz"
 SOURCE_HOME = "/home/labpc"
 DESIGN_CHANNELS = (
     "xsettings", "xfwm4", "xfce4-desktop", "xfce4-keyboard-shortcuts",
-    "xfce4-notifyd", "xfce4-panel",
+    "xfce4-notifyd", "xfce4-panel", "thunar",
+)
+THUNAR_DESIGN = {"last-view", "last-side-pane", "last-separator-position", "misc-folders-first"}
+SPANISH_LAUNCHERS = (
+    "android-studio", "antigravity-ide", "chatgpt", "com.anthropic.Claude",
+    "com.microsoft.VSCode", "debian-reference-common", "libreoffice-calc",
+    "libreoffice-draw", "libreoffice-impress", "libreoffice-math",
+    "libreoffice-writer", "mtkclient", "pi-desktop",
 )
 PANEL_IDS = "/panels/panel-1/plugin-ids"
 PANEL_LIST = "/panels"
@@ -52,7 +59,9 @@ def latest_backup():
 def selected_paths(home, config, data):
     config_items = (
         Path("xfce4/panel"), Path("xfce4/desktop"), Path("xfce4/terminal/accels.scm"),
-        Path("gtk-3.0/panel-win11.css"), Path("gtk-3.0/gtk.css"),
+        Path("gtk-3.0/panel-win11.css"), Path("gtk-3.0/menus-win11.css"),
+        Path("gtk-3.0/gtk.css"), Path("gtk-3.0/bookmarks"),
+        Path("Thunar/uca.xml"),
         *(CHANNELS / f"{name}.xml" for name in DESIGN_CHANNELS),
         *(Path("autostart") / name for name in AUTOSTART),
     )
@@ -60,6 +69,7 @@ def selected_paths(home, config, data):
         Path("icons/Win11"), Path("icons/Fluent-cursors"), Path("icons/Fluent-dark-cursors"),
         Path("applications/xfce-win11-terminal.desktop"),
         Path("applications/xfce4-web-browser.desktop"),
+        *(Path("applications") / f"{name}.desktop" for name in SPANISH_LAUNCHERS),
     )
     return {
         **{PurePosixPath(".config") / item: config / item for item in config_items},
@@ -128,13 +138,86 @@ def prepare(backup, stage, home, config, data):
                     candidate.write_text(new, encoding="utf-8")
 
     user_css = config / "gtk-3.0/gtk.css"
-    prefix = '@import url("panel-win11.css");'
     if user_css.is_file() and user_css in by_target:
         css = user_css.read_text(encoding="utf-8")
-        if prefix in css.splitlines():
+        imports = [f'@import url("{name}");'
+                   for name in ("panel-win11.css", "menus-win11.css")
+                   if config / "gtk-3.0" / name in by_target]
+        missing = [line for line in imports if line not in css.splitlines()]
+        if not missing:
             files.pop(by_target[user_css])
         else:
-            by_target[user_css].write_text(prefix + "\n" + css, encoding="utf-8")
+            by_target[user_css].write_text("\n".join(missing) + "\n" + css, encoding="utf-8")
+    bookmarks = config / "gtk-3.0/bookmarks"
+    if bookmarks in by_target and bookmarks.is_file():
+        source = by_target[bookmarks]
+        existing = {line.split(" ", 1)[0]: line
+                    for line in bookmarks.read_text(encoding="utf-8").splitlines() if line.strip()}
+        ordered = []
+        for line in source.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                ordered.append(existing.pop(line.split(" ", 1)[0], line))
+        source.write_text("\n".join([*ordered, *existing.values()]) + "\n", encoding="utf-8")
+    actions = config / "Thunar/uca.xml"
+    if actions in by_target and actions.is_file():
+        from_backup = ET.parse(by_target[actions])
+        current = ET.parse(actions)
+        translation = from_backup.find("./action[name='Abrir terminal aquí']")
+        if translation is not None:
+            for action in current.findall("./action[name='Open Terminal Here']"):
+                if action.findtext("command") == translation.findtext("command"):
+                    action.find("name").text = translation.findtext("name")
+                    description = action.find("description")
+                    if description is not None and description.text == "Example for a custom action":
+                        description.text = translation.findtext("description")
+        for identifier in ("win11-copiar-ruta-1", "win11-anclar-carpeta-1"):
+            query = f"./action[unique-id='{identifier}']"
+            action = from_backup.find(query)
+            if action is not None and current.find(query) is None:
+                current.getroot().append(action)
+        current.write(by_target[actions], encoding="utf-8", xml_declaration=True)
+    for name in SPANISH_LAUNCHERS:
+        target = data / "applications" / f"{name}.desktop"
+        source = by_target.get(target)
+        if source is None:
+            continue
+        default = target if target.is_file() else Path("/usr/share/applications") / target.name
+        if not default.is_file():
+            files.pop(source)
+            continue
+        from gi.repository import GLib
+
+        flags = GLib.KeyFileFlags.KEEP_TRANSLATIONS | GLib.KeyFileFlags.KEEP_COMMENTS
+        archived, current = GLib.KeyFile(), GLib.KeyFile()
+        archived.load_from_file(str(source), flags)
+        current.load_from_file(str(default), flags)
+        group = "Desktop Entry"
+        keys = set(current.get_keys(group)[0])
+        for key in ("Name", "GenericName", "Comment"):
+            localized = f"{key}[es]"
+            if localized in archived.get_keys(group)[0]:
+                if key not in keys:
+                    current.set_string(group, key, archived.get_string(group, key))
+                current.set_string(group, localized, archived.get_string(group, localized))
+        source.write_text(current.to_data()[0], encoding="utf-8")
+    thunar = config / CHANNELS / "thunar.xml"
+    if thunar in by_target:
+        source = by_target[thunar]
+        profile = ET.parse(source).getroot()
+        for item in tuple(profile):
+            if item.get("name") not in THUNAR_DESIGN or item.get("type") not in {"string", "int", "bool"}:
+                profile.remove(item)
+        if thunar.is_file():
+            current = ET.parse(thunar)
+            root = current.getroot()
+            for item in profile:
+                old = root.find(f"./property[@name='{item.get('name')}']")
+                if old is not None:
+                    root.remove(old)
+                root.append(item)
+            current.write(source, encoding="utf-8", xml_declaration=True)
+        else:
+            ET.ElementTree(profile).write(source, encoding="utf-8", xml_declaration=True)
     channels = {
         target.stem: ET.parse(source).getroot()
         for source, target in files.items() if target.parent == config / CHANNELS
@@ -263,6 +346,9 @@ def apply_live(files, channels, config, home, state, visibility):
     conf = Xfconf()
     originals = {name: conf.all(name) for name in channels}
     profiles = {name: dict(properties(xml)) for name, xml in channels.items()}
+    if "thunar" in profiles:
+        profiles["thunar"] = {key: value for key, value in profiles["thunar"].items()
+                              if key.lstrip("/") in THUNAR_DESIGN}
     if not originals.get("xfce4-panel", {}).get(PANEL_LIST):
         raise RuntimeError("No se pudo identificar el panel de la sesión actual.")
     if len(profiles["xfce4-panel"][PANEL_IDS].unpack()) < 1:

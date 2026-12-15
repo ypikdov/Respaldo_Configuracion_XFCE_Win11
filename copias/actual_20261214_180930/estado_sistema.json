@@ -1,0 +1,71 @@
+{
+  "app_red_visible": "false",
+  "servicios_sistema": {
+    "ModemManager": {
+      "ActiveState": "inactive",
+      "UnitFileState": "disabled"
+    },
+    "cups": {
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "cups-browsed": {
+      "ActiveState": "inactive",
+      "UnitFileState": "disabled"
+    },
+    "NetworkManager": {
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "NetworkManager-wait-online": {
+      "ActiveState": "inactive",
+      "UnitFileState": "disabled"
+    },
+    "smbd": {
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "nmbd": {
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "winbind": {
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "preload": {
+      "ActiveState": "active",
+      "UnitFileState": "generated"
+    }
+  },
+  "servicios_usuario": {
+    "xfce-precarga-aplicaciones.timer": "enabled",
+    "localsearch-3.service": "masked"
+  },
+  "paquetes": {
+    "fonts-inter": "4.1+ds-1",
+    "python3": "3.13.5-1",
+    "python3-gi": "3.50.0-4+b1",
+    "python3-gi-cairo": "3.50.0-4+b1",
+    "gir1.2-gtk-3.0": "3.24.49-3",
+    "gir1.2-wnck-3.0": "43.2-1",
+    "xfce4-panel": "4.20.4-1",
+    "xfce4-genmon-plugin": "4.1.1-1+b3",
+    "xfce4-whiskermenu-plugin": "2.9.2-1",
+    "xfce4-clipman": "2:1.6.6-1",
+    "xfce4-terminal": "1.1.4-1",
+    "network-manager-applet": "1.36.0-3+b1",
+    "pipewire-bin": "1.4.2-1",
+    "wireplumber": "0.5.8-2",
+    "preload": "0.6.4-5+b2"
+  },
+  "planificador_disco": "none mq-deadline [bfq]",
+  "memoria_sysctl": {
+    "vm.swappiness": "10",
+    "vm.vfs_cache_pressure": "50",
+    "vm.dirty_background_ratio": "5",
+    "vm.dirty_ratio": "10"
+  },
+  "arranque": "Startup finished in 6.585s (kernel) + 31.573s (userspace) = 38.158s \ngraphical.target reached after 31.573s in userspace.",
+  "grub_proximo_arranque": "next_entry="
+}

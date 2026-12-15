@@ -5,6 +5,7 @@ del borde derecho, esquinas de 8 px, botones de 96 x 48 con texto debajo y
 deslizador de volumen; pie de 48 px con acceso a Configuración.
 """
 
+import os
 import signal
 import subprocess
 import time
@@ -229,7 +230,8 @@ class Rapidos(Gtk.Window):
         self.leer_estado()
 
     def alternar_mute(self):
-        subprocess.run(["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"])
+        subprocess.run([os.path.join(os.path.dirname(__file__), "win11_estado.sh"),
+                        "--audio", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"])
         self.leer_estado()
 
     def cambiar_volumen(self, barra):
@@ -238,6 +240,14 @@ class Rapidos(Gtk.Window):
         nivel = int(barra.get_value())
         subprocess.Popen(["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", f"{nivel}%"])
         self.dato.set_text(f"Volumen {nivel} %")
+        if getattr(self, "actualizacion_bandeja", 0):
+            GLib.source_remove(self.actualizacion_bandeja)
+        self.actualizacion_bandeja = GLib.timeout_add(250, self.refrescar_bandeja)
+
+    def refrescar_bandeja(self):
+        self.actualizacion_bandeja = 0
+        subprocess.Popen(["xfce4-panel", "--plugin-event=genmon-46:refresh:bool:true"])
+        return GLib.SOURCE_REMOVE
 
     def lanzar(self, *cmd):
         self.ocultar()

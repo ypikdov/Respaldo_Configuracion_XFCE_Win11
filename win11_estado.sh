@@ -2,6 +2,11 @@
 # Grupo de iconos red + volumen para la barra (complemento Genmon), al estilo Windows 11.
 # Solo vuelve a dibujar la imagen cuando cambia el estado.
 dir="$HOME/.local/share/xfce-win11"
+if [[ ${1:-} == --audio ]]; then
+    shift
+    wpctl "$@" && xfce4-panel --plugin-event=genmon-46:refresh:bool:true
+    exit $?
+fi
 cache="${XDG_RUNTIME_DIR:-/tmp}/win11-estado"
 mkdir -p "$cache"
 

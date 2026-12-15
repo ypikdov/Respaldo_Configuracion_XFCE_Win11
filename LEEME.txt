@@ -3,7 +3,8 @@
 El restaurador usa la copia más reciente de `copias/actual_*/`. Recupera el
 Inicio propio, el centrado de la barra, los lanzadores, la bandeja auxiliar,
 los ajustes rápidos, las notificaciones, el fondo, los iconos, los cursores
-y los atajos de XFCE y de su terminal.
+y los atajos de XFCE y de su terminal. También recupera la barra que agrupa
+Inicio, los anclados y las ventanas, y la vista y los accesos rápidos de Thunar.
 
 ## Restaurar
 
@@ -32,6 +33,8 @@ excluye también las tareas de precarga de la cuenta.
 | Atajo | Acción |
 | --- | --- |
 | Win izquierda o Ctrl+Esc | Abrir Inicio |
+| Win+1 a Win+9 | Abrir o activar la aplicación anclada en esa posición |
+| Win+A | Abrir o cerrar Ajustes rápidos |
 | Win+S | Buscar aplicaciones |
 | Win+E | Abrir Thunar |
 | Win+R | Ejecutar un comando |
@@ -41,17 +44,29 @@ excluye también las tareas de precarga de la cuenta.
 | Win+D | Mostrar u ocultar el escritorio |
 | Win+Izquierda/Derecha | Acoplar a la mitad de la pantalla |
 | Win+Arriba / Win+Abajo | Maximizar / restaurar o minimizar |
+| Win+Z | Elegir una mitad o un cuadrante con el ratón o con 1–6 |
 | Win+Ctrl+Izquierda/Derecha | Cambiar de espacio de trabajo |
 | Win+Mayús+S | Seleccionar una región para capturar |
 | Win+V | Abrir el historial de Clipman |
+| Win+X o clic derecho en Inicio en la barra | Abrir el menú de accesos rápidos |
 | Ctrl+Mayús+Esc | Abrir el administrador de tareas |
 | Ctrl+Alt+T | Abrir la Terminal de XFCE en la carpeta personal |
 | Ctrl+C / Ctrl+V en XFCE Terminal | Copiar una selección / pegar |
 | Ctrl+Mayús+C en XFCE Terminal | Interrumpir un comando |
 
+Para fijar una aplicación en la barra, usa el clic derecho sobre ella en
+Inicio o sobre su ventana en la barra. El mismo menú permite desanclarla.
+
+El clic derecho en el espacio libre de la barra abre el Administrador de tareas,
+la configuración de la barra y Mostrar escritorio. Thunar incluye Copiar como
+ruta y Anclar a Acceso rápido junto con sus acciones de archivo nativas.
+
+La apariencia de inicio de sesión reside en `sistema/70-xfce-acceso.conf` y
+`sistema/acceso-gtk.css`. El restaurador de la cuenta conserva su alcance y
+no aplica esos archivos de LightDM.
+
 ## Copias anteriores
 
-La copia actual está en `copias/actual_20261213_171624/`. Su archivo
-`CAMBIOS.md` contiene el inventario y la comparación con el respaldo de
-origen. El archivo comprimido de la raíz y las carpetas `antes_*` de
-`copias/` conservan los estados anteriores.
+La carpeta más reciente con el nombre `copias/actual_*/` contiene el diseño
+actual y un archivo `CAMBIOS.md` con sus novedades. Las demás copias
+conservan los estados anteriores.

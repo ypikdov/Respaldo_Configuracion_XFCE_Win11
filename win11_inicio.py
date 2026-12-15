@@ -123,6 +123,9 @@ def hace(segundos):
 class Inicio(Gtk.Window):
     def __init__(self):
         super().__init__(title="Inicio")
+        self.monitor_barra = None
+        self.barra = None
+        self.menu_app = None
         self.set_name("inicio")
         self.set_decorated(False)
         self.set_skip_taskbar_hint(True)
@@ -304,6 +307,7 @@ class Inicio(Gtk.Window):
         boton.add(caja)
         boton.set_tooltip_text(info.get_description() or info.get_display_name())
         boton.connect("clicked", lambda *_: self.lanzar(info))
+        boton.connect("button-press-event", self.menu_contexto_app, info)
         return boton
 
     def fila_app(self, info, subtitulo=None):
@@ -319,7 +323,18 @@ class Inicio(Gtk.Window):
         caja.pack_start(textos, True, True, 0)
         boton.add(caja)
         boton.connect("clicked", lambda *_: self.lanzar(info))
+        boton.connect("button-press-event", self.menu_contexto_app, info)
         return boton
+
+    def menu_contexto_app(self, boton, evento, info):
+        if evento.button != Gdk.BUTTON_SECONDARY or self.barra is None:
+            return False
+        menu = Gtk.Menu()
+        self.menu_app = menu
+        menu.connect("deactivate", lambda _: setattr(self, "menu_app", None))
+        self.barra.pin_action(menu, info, self.barra.pin_for(info))
+        self.barra.show_menu(menu, boton, evento)
+        return True
 
     def rellenar(self):
         for hijo in self.anclados.get_children():
@@ -417,7 +432,8 @@ class Inicio(Gtk.Window):
     # ---------- mostrar / ocultar ----------
     def colocar(self):
         pantalla = Gdk.Display.get_default()
-        monitor = pantalla.get_primary_monitor() or pantalla.get_monitor(0)
+        monitor = self.monitor_barra() if self.monitor_barra else None
+        monitor = monitor or pantalla.get_primary_monitor() or pantalla.get_monitor(0)
         area = monitor.get_workarea()
         x = area.x + (area.width - ANCHO) // 2 - SOMBRA
         y = area.y + area.height - HUECO - ALTO - SOMBRA
@@ -452,7 +468,7 @@ class Inicio(Gtk.Window):
         return GLib.SOURCE_CONTINUE
 
     def al_perder_foco(self, *_):
-        if not self.menu_energia.get_visible():
+        if not self.menu_energia.get_visible() and self.menu_app is None:
             self.ocultar()
         return False
 
@@ -475,10 +491,18 @@ def main():
     Gtk.StyleContext.add_provider_for_screen(
         Gdk.Screen.get_default(), proveedor, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
     inicio = Inicio()
+    barra = None
+    if os.path.isfile(os.path.join(os.path.dirname(__file__), "barra-activa")):
+        from win11_barra import Barra
+        barra = Barra(inicio.alternar)
+        inicio.barra = barra
+        inicio.monitor_barra = lambda: barra.panel_monitor
     GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, inicio.alternar)
     if os.environ.get("WIN11_INICIO_OCULTO") != "1":
         GLib.idle_add(inicio.mostrar)
     Gtk.main()
+    if barra is not None:
+        barra.destroy()
 
 
 if __name__ == "__main__":
