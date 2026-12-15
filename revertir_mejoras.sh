@@ -68,5 +68,6 @@ xfconf-query -c $k -p '/commands/custom/<Super>Left' -n -t string -s "/usr/bin/p
 xfconf-query -c $k -p '/commands/custom/<Super>Right' -n -t string -s "/usr/bin/python3 -B $HOME/.local/share/xfce-win11/win11_ventanas.py right" 2>/dev/null || true
 xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super><Shift>s' -s "xfce4-screenshooter -r" 2>/dev/null || true
 rm -f "$HOME/.local/share/xfce-win11/win11_captura.py"
+cp copias/antes_terminal_185052/uca.xml "$HOME/.config/Thunar/uca.xml"; thunar -q 2>/dev/null || true
 xfce4-panel -r
 echo "Restaurado."

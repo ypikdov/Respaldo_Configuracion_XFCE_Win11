@@ -129,5 +129,7 @@ q $k '/xfwm4/custom/<Super>Right' string tile_right_key
 # Win+Mayús+S: recorte guardado en Imágenes/Capturas de pantalla y copiado al portapapeles
 cp "$dir/win11_captura.py" "$HOME/.local/share/xfce-win11/"
 q xfce4-keyboard-shortcuts '/commands/custom/<Super><Shift>s' string "python3 -B $HOME/.local/share/xfce-win11/win11_captura.py"
+# Clic derecho del explorador: "Abrir terminal aquí" en carpetas, fondo y archivos (abre en la carpeta del archivo)
+mkdir -p "$HOME/.config/Thunar"; cp "$dir/thunar-uca.xml" "$HOME/.config/Thunar/uca.xml"; thunar -q 2>/dev/null || true
 xfce4-panel -r
 echo "Mejoras aplicadas."
