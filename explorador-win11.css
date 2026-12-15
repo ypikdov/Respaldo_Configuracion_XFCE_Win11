@@ -1,0 +1,13 @@
+/* Explorador de archivos (Thunar) con aspecto del Explorador de Windows 11.
+   Thunar marca sus piezas con las clases .standard-view, .shortcuts-pane y .sidebar. */
+.shortcuts-pane treeview { background: #f3f3f3; }
+.shortcuts-pane treeview:hover { background: rgba(0,0,0,0.04); }
+.shortcuts-pane treeview:selected { background: rgba(0,0,0,0.07); color: #1b1b1b; }
+/* Lista de archivos con margen a la izquierda, separada del panel lateral */
+.standard-view treeview { -GtkTreeView-horizontal-separator: 16; background: #ffffff; }
+.standard-view iconview { background: #ffffff; }
+.standard-view { background: #ffffff; }
+.standard-view treeview:hover { background: #e5f3ff; }
+.standard-view treeview:selected, .standard-view iconview:selected { background: #cce8ff; color: #1b1b1b; }
+.standard-view treeview header button { background: #ffffff; border: 0;
+    border-right: 1px solid #eeeeee; box-shadow: none; color: #5f5f5f; }

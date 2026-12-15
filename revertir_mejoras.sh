@@ -54,5 +54,19 @@ pkill -u "$(id -u)" -f "xfce-win11/win11_tareas.py" 2>/dev/null || true
 rm -f "$HOME/.local/share/applications/xfce4-taskmanager.desktop" "$HOME/.local/share/applications/win11-tareas.desktop" "$HOME/.local/share/xfce-win11/win11_tareas.py"
 xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Primary><Shift>Escape' -s xfce4-taskmanager
 cp copias/antes_tareas_183118/win11_barra.py "$HOME/.local/share/xfce-win11/win11_barra.py"
+for k in /last-toolbar-items /misc-window-title-style /misc-date-style /misc-date-custom-style /misc-small-toolbar-icons; do xfconf-query -c thunar -p $k -r 2>/dev/null || true; done
+xfconf-query -c thunar -p /last-menubar-visible -s true 2>/dev/null || true
+sed -i '/explorador-win11.css/d' "$HOME/.config/gtk-3.0/gtk.css"; rm -f "$HOME/.config/gtk-3.0/explorador-win11.css"
+cp copias/antes_explorador_183631/index.theme "$HOME/.local/share/icons/Win11/index.theme"; gtk-update-icon-cache -f "$HOME/.local/share/icons/Win11" >/dev/null 2>&1 || true
+thunar -q 2>/dev/null || true
+k=xfce4-keyboard-shortcuts
+xfconf-query -c $k -p '/xfwm4/custom/<Super>Left' -r 2>/dev/null || true
+xfconf-query -c $k -p '/xfwm4/custom/<Super>Right' -r 2>/dev/null || true
+xfconf-query -c $k -p '/xfwm4/custom/<Super>KP_Left' -n -t string -s tile_left_key 2>/dev/null || true
+xfconf-query -c $k -p '/xfwm4/custom/<Super>KP_Right' -n -t string -s tile_right_key 2>/dev/null || true
+xfconf-query -c $k -p '/commands/custom/<Super>Left' -n -t string -s "/usr/bin/python3 -B $HOME/.local/share/xfce-win11/win11_ventanas.py left" 2>/dev/null || true
+xfconf-query -c $k -p '/commands/custom/<Super>Right' -n -t string -s "/usr/bin/python3 -B $HOME/.local/share/xfce-win11/win11_ventanas.py right" 2>/dev/null || true
+xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super><Shift>s' -s "xfce4-screenshooter -r" 2>/dev/null || true
+rm -f "$HOME/.local/share/xfce-win11/win11_captura.py"
 xfce4-panel -r
 echo "Restaurado."

@@ -1,0 +1,10 @@
+/commands/custom/<Super>Left               /usr/bin/python3 -B /home/labpc/.local/share/xfce-win11/win11_ventanas.py left
+/commands/custom/<Super>Right              /usr/bin/python3 -B /home/labpc/.local/share/xfce-win11/win11_ventanas.py right
+/xfwm4/custom/<Super>KP_Down               tile_down_key
+/xfwm4/custom/<Super>KP_End                tile_down_left_key
+/xfwm4/custom/<Super>KP_Home               tile_up_left_key
+/xfwm4/custom/<Super>KP_Left               tile_left_key
+/xfwm4/custom/<Super>KP_Next               tile_down_right_key
+/xfwm4/custom/<Super>KP_Page_Up            tile_up_right_key
+/xfwm4/custom/<Super>KP_Right              tile_right_key
+/xfwm4/custom/<Super>KP_Up                 tile_up_key

@@ -1,0 +1,10 @@
+/last-details-view-column-widths  50,50,165,154,80,225,50,50,824,50,50,78,50,114
+/last-details-view-zoom-level     THUNAR_ZOOM_LEVEL_38_PERCENT
+/last-icon-view-zoom-level        THUNAR_ZOOM_LEVEL_100_PERCENT
+/last-separator-position          184
+/last-side-pane                   ThunarShortcutsPane
+/last-view                        ThunarDetailsView
+/last-window-height               480
+/last-window-maximized            true
+/last-window-width                640
+/misc-folders-first               true

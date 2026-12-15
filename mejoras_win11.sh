@@ -101,5 +101,33 @@ sed 's/^Name=.*/Name=Administrador de tareas/' "$HOME/.local/share/applications/
 echo NoDisplay=true >> "$HOME/.local/share/applications/win11-tareas.desktop"
 cp "$dir/win11_barra.py" "$HOME/.local/share/xfce-win11/"
 xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Primary><Shift>Escape' -s "python3 -B $HOME/.local/share/xfce-win11/win11_tareas.py"
+# Explorador de archivos (Thunar) como el de Windows 11
+t(){ xfconf-query -c thunar -p "$1" -s "$3" 2>/dev/null || xfconf-query -c thunar -p "$1" -n -t "$2" -s "$3"; }
+t /last-menubar-visible bool false
+t /last-toolbar-items string "back:1,forward:1,open-parent:1,reload:1,location-bar:1,search:1,view-switcher:1,menu:1,open-home:0,new-tab:0,new-window:0,toggle-split-view:0,undo:0,redo:0,zoom-out:0,zoom-in:0,zoom-reset:0,view-as-icons:0,view-as-detailed-list:0,view-as-compact-list:0"
+t /misc-window-title-style string THUNAR_WINDOW_TITLE_STYLE_FOLDER_NAME_WITHOUT_THUNAR_SUFFIX
+t /misc-date-style string THUNAR_DATE_STYLE_CUSTOM
+t /misc-date-custom-style string "%d/%m/%Y %-I:%M %p"
+t /misc-small-toolbar-icons bool true
+cp "$dir/explorador-win11.css" "$HOME/.config/gtk-3.0/"
+grep -q explorador-win11 "$HOME/.config/gtk-3.0/gtk.css" || echo '@import url("explorador-win11.css");' >> "$HOME/.config/gtk-3.0/gtk.css"
+# Carpetas a color también en tamaños pequeños (16-24 px), como en Windows
+T="$HOME/.local/share/icons/Win11/index.theme"
+sed -i 's/,places\/16,places\/22,places\/24//; s/,places@2x\/16,places@2x\/22,places@2x\/24//' "$T"
+sed -i '/^\[places\/scalable\]/,/^Type/ s/^MinSize=32/MinSize=16/' "$T"
+gtk-update-icon-cache -f "$HOME/.local/share/icons/Win11" >/dev/null 2>&1 || true
+thunar -q 2>/dev/null || true
+# Win+← / Win+→ con el mosaico nativo de xfwm4 (respeta bordes y sombras de cada app: mitades exactas sin solaparse).
+# xfwm4 guarda una sola tecla por acción, así que se quitan las variantes del teclado numérico.
+k=xfce4-keyboard-shortcuts
+xfconf-query -c $k -p '/commands/custom/<Super>Left' -r 2>/dev/null || true
+xfconf-query -c $k -p '/commands/custom/<Super>Right' -r 2>/dev/null || true
+xfconf-query -c $k -p '/xfwm4/custom/<Super>KP_Left' -r 2>/dev/null || true
+xfconf-query -c $k -p '/xfwm4/custom/<Super>KP_Right' -r 2>/dev/null || true
+q $k '/xfwm4/custom/<Super>Left' string tile_left_key
+q $k '/xfwm4/custom/<Super>Right' string tile_right_key
+# Win+Mayús+S: recorte guardado en Imágenes/Capturas de pantalla y copiado al portapapeles
+cp "$dir/win11_captura.py" "$HOME/.local/share/xfce-win11/"
+q xfce4-keyboard-shortcuts '/commands/custom/<Super><Shift>s' string "python3 -B $HOME/.local/share/xfce-win11/win11_captura.py"
 xfce4-panel -r
 echo "Mejoras aplicadas."
