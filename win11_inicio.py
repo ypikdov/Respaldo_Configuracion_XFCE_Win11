@@ -8,6 +8,7 @@ de 6 columnas (96 x 84 px, iconos de 32 px) y pie de 64 px con usuario y apagado
 
 import os
 import pwd
+import shutil
 import signal
 import subprocess
 import time
@@ -24,8 +25,27 @@ ANCHO, ALTO, HUECO, SOMBRA = 640, 640, 12, 16
 COLUMNAS, RECOMENDADOS = 6, 6
 TERMINAL_XFCE = "xfce4-terminal.desktop"
 TERMINAL_PERSONAL = "xfce-win11-terminal.desktop"
+NAVEGADOR_XFCE = "xfce4-web-browser.desktop"
+ICONOS_AJUSTES = {
+    "xfce-keyboard-settings.desktop": "preferences-desktop-keyboard",
+    "xfce-mouse-settings.desktop": "input-mouse",
+    "xfce-display-settings.desktop": "video-display",
+    "xfce-ui-settings.desktop": "preferences-desktop-theme",
+    "xfce-backdrop-settings.desktop": "preferences-desktop-wallpaper",
+    "xfce4-accessibility-settings.desktop": "preferences-desktop-accessibility",
+    "xfce4-power-manager-settings.desktop": "preferences-system-power",
+    "xfce4-notifyd-config.desktop": "preferences-system-notifications",
+    "xfce4-color-settings.desktop": "preferences-desktop-color",
+    "xfce4-mime-settings.desktop": "preferences-desktop-default-applications",
+    "xfce-wm-settings.desktop": "preferences-system-windows",
+    "xfce-wmtweaks-settings.desktop": "window-new",
+    "xfce-workspaces-settings.desktop": "preferences-desktop-workspaces",
+    "xfce-session-settings.desktop": "preferences-system-session",
+    "panel-preferences.desktop": "view-list",
+    "thunar-volman-settings.desktop": "media-removable",
+}
 FAVORITOS_POR_DEFECTO = [
-    "xfce4-file-manager.desktop", "xfce4-web-browser.desktop", "org.xfce.mousepad.desktop",
+    "xfce4-file-manager.desktop", NAVEGADOR_XFCE, "org.xfce.mousepad.desktop",
     "xfce-settings-manager.desktop", TERMINAL_XFCE, "xfce4-taskmanager.desktop",
 ]
 ENERGIA = (
@@ -86,11 +106,45 @@ menuitem {{ padding: 6px 12px; border-radius: 4px; }}
 
 
 def icono_app(info, tam):
-    gicon = info.get_icon() if info else None
-    imagen = Gtk.Image.new_from_gicon(gicon, Gtk.IconSize.DIALOG) if gicon else \
-        Gtk.Image.new_from_icon_name("application-x-executable", Gtk.IconSize.DIALOG)
+    icono = ICONOS_AJUSTES.get(info.get_id()) if info else None
+    tema = Gtk.IconTheme.get_default()
+    if icono and tema.has_icon(icono):
+        imagen = Gtk.Image.new_from_icon_name(icono, Gtk.IconSize.DIALOG)
+    else:
+        gicon = info.get_icon() if info else None
+        if gicon and tema.lookup_by_gicon(gicon, tam, Gtk.IconLookupFlags(0)):
+            imagen = Gtk.Image.new_from_gicon(gicon, Gtk.IconSize.DIALOG)
+        else:
+            imagen = Gtk.Image.new_from_icon_name("application-x-executable", Gtk.IconSize.DIALOG)
     imagen.set_pixel_size(tam)
     return imagen
+
+
+def navegador_preferido():
+    try:
+        consulta = subprocess.run(["xdg-settings", "get", "default-web-browser"],
+                                 capture_output=True, text=True, timeout=1, check=True)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    identificador = consulta.stdout.strip()
+    if not identificador or identificador == NAVEGADOR_XFCE:
+        return None
+    if identificador != "debian-sensible-browser.desktop":
+        info = Gio.DesktopAppInfo.new(identificador)
+        return info if info is not None and info.should_show() else None
+
+    comando = os.environ.get("BROWSER") or "x-www-browser"
+    ejecutable = shutil.which(comando)
+    if ejecutable is None:
+        return None
+    ruta = os.path.realpath(ejecutable)
+    for info in Gio.AppInfo.get_all():
+        if not info.should_show() or "WebBrowser" not in (info.get_categories() or "").split(";"):
+            continue
+        candidato = shutil.which(info.get_executable())
+        if candidato and os.path.realpath(candidato) == ruta:
+            return info
+    return None
 
 
 def etiqueta(texto, clase=None, xalign=0.0, lineas=1, chars=None):
@@ -128,6 +182,7 @@ class Inicio(Gtk.Window):
         self.monitor_barra = None
         self.barra = None
         self.menu_app = None
+        self.navegador = None
         self.set_name("inicio")
         self.set_decorated(False)
         self.set_skip_taskbar_hint(True)
@@ -292,7 +347,10 @@ class Inicio(Gtk.Window):
         return list(unicas.values())
 
     def apps(self):
-        todas = self.apps_unicas(a for a in Gio.AppInfo.get_all() if a.should_show())
+        todas = self.apps_unicas(
+            a for a in Gio.AppInfo.get_all()
+            if a.should_show() and (a.get_id() != NAVEGADOR_XFCE or self.navegador is None)
+        )
         return sorted(todas, key=lambda a: a.get_display_name().casefold())
 
     def favoritos(self):
@@ -304,13 +362,11 @@ class Inicio(Gtk.Window):
         except (OSError, subprocess.TimeoutExpired):
             ids = []
         terminal_personal = Gio.DesktopAppInfo.new(TERMINAL_PERSONAL)
+        preferidos = {TERMINAL_XFCE: terminal_personal, NAVEGADOR_XFCE: self.navegador}
         infos = []
         for i in ids or FAVORITOS_POR_DEFECTO:
             try:
-                if i == TERMINAL_XFCE and terminal_personal is not None:
-                    info = terminal_personal
-                else:
-                    info = Gio.DesktopAppInfo.new(i)
+                info = preferidos.get(i) or Gio.DesktopAppInfo.new(i)
             except TypeError:
                 info = None
             if info:
@@ -357,6 +413,7 @@ class Inicio(Gtk.Window):
         return True
 
     def rellenar(self):
+        self.navegador = navegador_preferido()
         for hijo in self.anclados.get_children():
             hijo.destroy()
         for n, info in enumerate(self.favoritos()):
