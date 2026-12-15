@@ -22,9 +22,11 @@ from gi.repository import Gdk, GdkPixbuf, GdkX11, Gio, GLib, Gtk, Pango
 
 ANCHO, ALTO, HUECO, SOMBRA = 640, 640, 12, 16
 COLUMNAS, RECOMENDADOS = 6, 6
+TERMINAL_XFCE = "xfce4-terminal.desktop"
+TERMINAL_PERSONAL = "xfce-win11-terminal.desktop"
 FAVORITOS_POR_DEFECTO = [
     "xfce4-file-manager.desktop", "xfce4-web-browser.desktop", "org.xfce.mousepad.desktop",
-    "xfce-settings-manager.desktop", "xfce4-terminal.desktop", "xfce4-taskmanager.desktop",
+    "xfce-settings-manager.desktop", TERMINAL_XFCE, "xfce4-taskmanager.desktop",
 ]
 ENERGIA = (
     ("system-lock-screen-symbolic", "Bloquear", ["xflock4"]),
@@ -275,8 +277,22 @@ class Inicio(Gtk.Window):
             return imagen
 
     # ---------- contenido ----------
+    @staticmethod
+    def apps_unicas(infos):
+        unicas = {}
+        for info in infos:
+            identificador = info.get_id()
+            if identificador in (TERMINAL_XFCE, TERMINAL_PERSONAL):
+                clave = (None, TERMINAL_XFCE)
+            else:
+                clave = (info.get_display_name().strip().casefold(),
+                         info.get_commandline() or identificador)
+            if clave not in unicas or identificador == TERMINAL_PERSONAL:
+                unicas[clave] = info
+        return list(unicas.values())
+
     def apps(self):
-        todas = [a for a in Gio.AppInfo.get_all() if a.should_show()]
+        todas = self.apps_unicas(a for a in Gio.AppInfo.get_all() if a.should_show())
         return sorted(todas, key=lambda a: a.get_display_name().casefold())
 
     def favoritos(self):
@@ -287,15 +303,19 @@ class Inicio(Gtk.Window):
             ids = [l.strip() for l in salida if l.strip().endswith(".desktop")]
         except (OSError, subprocess.TimeoutExpired):
             ids = []
+        terminal_personal = Gio.DesktopAppInfo.new(TERMINAL_PERSONAL)
         infos = []
         for i in ids or FAVORITOS_POR_DEFECTO:
             try:
-                info = Gio.DesktopAppInfo.new(i)
+                if i == TERMINAL_XFCE and terminal_personal is not None:
+                    info = terminal_personal
+                else:
+                    info = Gio.DesktopAppInfo.new(i)
             except TypeError:
                 info = None
             if info:
                 infos.append(info)
-        return infos[:COLUMNAS * 3]
+        return self.apps_unicas(infos)[:COLUMNAS * 3]
 
     def boton_app(self, info):
         boton = Gtk.Button()

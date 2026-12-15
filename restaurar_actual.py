@@ -114,6 +114,9 @@ def prepare(backup, stage, home, config, data):
     if any(target not in by_target for target in required):
         raise RuntimeError("Faltan componentes del diseño en el respaldo.")
 
+    helpers = by_target[home / ".local/share/xfce-win11"]
+    shutil.copyfile(ROOT / "win11_inicio.py", helpers / "win11_inicio.py")
+
     replacements = {
         f"{SOURCE_HOME}/.local/share/xfce-win11": str(home / ".local/share/xfce-win11"),
         f"{SOURCE_HOME}/.local/share": str(data),
