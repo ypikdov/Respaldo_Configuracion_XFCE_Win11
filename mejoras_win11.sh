@@ -84,5 +84,19 @@ done
 # CSS del panel con indicadores tipo "píldora"
 dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cp "$dir/panel-win11.css" "$HOME/.config/gtk-3.0/panel-win11.css"
+# Administrador de tareas estilo Windows 11 (Ctrl+Mayús+Esc)
+mkdir -p "$HOME/.local/share/xfce-win11" "$HOME/.local/share/applications"
+cp "$dir/win11_tareas.py" "$HOME/.local/share/xfce-win11/"
+cat > "$HOME/.local/share/applications/win11-tareas.desktop" <<EOT
+[Desktop Entry]
+Type=Application
+Name=Administrador de tareas
+Comment=Procesos, rendimiento, aplicaciones de arranque y servicios
+Exec=python3 -B $HOME/.local/share/xfce-win11/win11_tareas.py
+Icon=utilities-system-monitor
+Categories=System;Monitor;GTK;
+StartupWMClass=win11-tareas
+EOT
+xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Primary><Shift>Escape' -s "python3 -B $HOME/.local/share/xfce-win11/win11_tareas.py"
 xfce4-panel -r
 echo "Mejoras aplicadas."
