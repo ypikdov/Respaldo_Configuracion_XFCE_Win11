@@ -97,6 +97,9 @@ Icon=utilities-system-monitor
 Categories=System;Monitor;GTK;
 StartupWMClass=win11-tareas
 EOT
+sed 's/^Name=.*/Name=Administrador de tareas/' "$HOME/.local/share/applications/win11-tareas.desktop" > "$HOME/.local/share/applications/xfce4-taskmanager.desktop"
+echo NoDisplay=true >> "$HOME/.local/share/applications/win11-tareas.desktop"
+cp "$dir/win11_barra.py" "$HOME/.local/share/xfce-win11/"
 xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Primary><Shift>Escape' -s "python3 -B $HOME/.local/share/xfce-win11/win11_tareas.py"
 xfce4-panel -r
 echo "Mejoras aplicadas."

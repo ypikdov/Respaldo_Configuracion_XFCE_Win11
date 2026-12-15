@@ -597,7 +597,7 @@ class Barra(Gtk.Window):
             return False
         menu = Gtk.Menu()
         for label, icon, command in (
-            ("Administrador de tareas", "utilities-system-monitor-symbolic", ["xfce4-taskmanager"]),
+            ("Administrador de tareas", "utilities-system-monitor-symbolic", ["python3", "-B", str(Path.home() / ".local/share/xfce-win11/win11_tareas.py")]),
             ("Configuración de la barra de tareas", "preferences-system-symbolic",
              ["xfce4-panel", "--preferences=1"]),
         ):
@@ -623,7 +623,7 @@ class Barra(Gtk.Window):
         self.quick_menu = menu
         menu.connect("deactivate", lambda _: setattr(self, "quick_menu", None))
         links = (
-            ("Administrador de tareas", "utilities-system-monitor-symbolic", ["xfce4-taskmanager"]),
+            ("Administrador de tareas", "utilities-system-monitor-symbolic", ["python3", "-B", str(Path.home() / ".local/share/xfce-win11/win11_tareas.py")]),
             ("Configuración", "preferences-system-symbolic", ["xfce4-settings-manager"]),
             ("Explorador de archivos", "system-file-manager-symbolic", ["thunar"]),
             ("Terminal", "utilities-terminal-symbolic", ["xfce4-terminal", "--working-directory", str(Path.home())]),

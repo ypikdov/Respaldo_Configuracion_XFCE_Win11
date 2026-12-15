@@ -51,7 +51,8 @@ rm -f "$HOME/.config/autostart/xfce-win11-inicio.desktop" "$HOME/.config/autosta
 sed -i "s|^Exec=.*|Exec=xfce4-popup-whiskermenu --center|" "$HOME"/.config/xfce4/panel/launcher-36/*.desktop
 xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Primary>Escape' -s "xfce4-popup-whiskermenu --center"
 pkill -u "$(id -u)" -f "xfce-win11/win11_tareas.py" 2>/dev/null || true
-rm -f "$HOME/.local/share/applications/win11-tareas.desktop" "$HOME/.local/share/xfce-win11/win11_tareas.py"
+rm -f "$HOME/.local/share/applications/xfce4-taskmanager.desktop" "$HOME/.local/share/applications/win11-tareas.desktop" "$HOME/.local/share/xfce-win11/win11_tareas.py"
 xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Primary><Shift>Escape' -s xfce4-taskmanager
+cp copias/antes_tareas_183118/win11_barra.py "$HOME/.local/share/xfce-win11/win11_barra.py"
 xfce4-panel -r
 echo "Restaurado."
