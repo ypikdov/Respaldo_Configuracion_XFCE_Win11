@@ -1,0 +1,2 @@
+/commands/custom/<Primary><Shift>Escape    xfce4-taskmanager
+/commands/default/<Primary><Shift>Escape   xfce4-taskmanager
