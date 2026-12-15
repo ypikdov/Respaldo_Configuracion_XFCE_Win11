@@ -28,6 +28,15 @@ servicios, arranque y USB está en `estado_sistema.json` y en la sección
 `sistema/` del archivo comprimido para consulta. La restauración visual
 excluye también las tareas de precarga de la cuenta.
 
+## Prioridad de disco de las actualizaciones automáticas
+
+En Debian con systemd, este ajuste baja la prioridad de E/S de los servicios
+`apt-daily` y `apt-daily-upgrade` al nivel 7 de la clase normal. Las tareas
+automáticas conservan su programación y ceden acceso al disco a las aplicaciones
+con mayor prioridad cuando hay competencia.
+
+    sudo bash optimizar_apt_io.sh
+
 ## Atajos del perfil
 
 | Atajo | Acción |

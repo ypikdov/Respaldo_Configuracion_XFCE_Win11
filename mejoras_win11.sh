@@ -73,7 +73,7 @@ xfconf-query -c xfce4-panel -p /panels/panel-2/plugin-ids --force-array $(for i 
 
 
 # Menú Inicio y ajustes rápidos propios (residentes, se abren al instante)
-cp "$d/win11_inicio.py" "$d/win11_inicio.sh" "$HOME/.local/share/xfce-win11/"
+cp "$d/win11_inicio.py" "$d/win11_inicio.sh" "$d/win11_sesion.py" "$HOME/.local/share/xfce-win11/"
 chmod +x "$HOME/.local/share/xfce-win11/win11_inicio.sh"
 sed -i "s|^Exec=.*|Exec=$HOME/.local/share/xfce-win11/win11_inicio.sh|" "$HOME"/.config/xfce4/panel/launcher-36/*.desktop
 xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Primary>Escape' -s "$HOME/.local/share/xfce-win11/win11_inicio.sh"

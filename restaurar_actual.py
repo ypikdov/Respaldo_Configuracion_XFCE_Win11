@@ -17,6 +17,7 @@ import time
 import xml.etree.ElementTree as ET
 
 from restaurar_perfil import CHANNELS, ROOT, TAP_WIN, exists, install, xdg
+from win11_sesion import check_session_launcher, start
 
 ARCHIVE = "respaldo_xfce.tar.gz"
 SOURCE_HOME = "/home/labpc"
@@ -115,7 +116,9 @@ def prepare(backup, stage, home, config, data):
         raise RuntimeError("Faltan componentes del diseño en el respaldo.")
 
     helpers = by_target[home / ".local/share/xfce-win11"]
-    shutil.copyfile(ROOT / "win11_inicio.py", helpers / "win11_inicio.py")
+    for name in ("win11_inicio.py", "win11_inicio.sh", "win11_sesion.py"):
+        shutil.copyfile(ROOT / name, helpers / name)
+    (helpers / "win11_inicio.sh").chmod(0o755)
 
     replacements = {
         f"{SOURCE_HOME}/.local/share/xfce-win11": str(home / ".local/share/xfce-win11"),
@@ -330,11 +333,9 @@ def start_design_helpers(home, state):
             except ProcessLookupError:
                 pass
     active = {Path(os.fsdecode(args[0])).name for _, args in existing}
-    env = {**os.environ, "WIN11_INICIO_OCULTO": "1"}
     with (state / "sesion.log").open("ab") as log:
         for script in scripts:
-            subprocess.Popen([sys.executable, "-B", str(script)], env=env,
-                             stdout=log, stderr=log, start_new_session=True)
+            start([sys.executable, "-B", str(script)], log, {"WIN11_INICIO_OCULTO": "1"})
         if "xcape" not in active and os.access(helpers / "xcape", os.X_OK):
             subprocess.run([str(helpers / "xcape"), *TAP_WIN], stdout=log, stderr=log, check=False)
         if "xfce4-clipman" not in active and shutil.which("xfce4-clipman"):
@@ -356,6 +357,7 @@ def apply_live(files, channels, config, home, state, visibility):
         raise RuntimeError("No se pudo identificar el panel de la sesión actual.")
     if len(profiles["xfce4-panel"][PANEL_IDS].unpack()) < 1:
         raise RuntimeError("La lista de componentes de la barra está vacía.")
+    check_session_launcher()
     assets = {source: target for source, target in files.items()
               if target.parent != config / CHANNELS}
     subprocess.run(["xfce4-panel", "--quit"], check=True)
@@ -389,7 +391,7 @@ def apply_live(files, channels, config, home, state, visibility):
         if "xfce4-panel" not in matching_processes(config):
             state.mkdir(parents=True, exist_ok=True)
             with (state / "sesion.log").open("ab") as log:
-                subprocess.Popen(["xfce4-panel"], stdout=log, stderr=log, start_new_session=True)
+                start(["xfce4-panel"], log)
     for _ in range(30):
         if "xfce4-panel" in matching_processes(config):
             break

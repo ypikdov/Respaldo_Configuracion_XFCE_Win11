@@ -12,4 +12,4 @@ esac
 script="win11_inicio.py"
 [ "${1:-}" = "rapidos" ] && script="win11_ajustes_rapidos.py"
 pkill -USR1 -u "$(id -u)" -f "$dir/$script" 2>/dev/null && exit 0
-exec python3 -B "$dir/$script"
+exec python3 -B "$dir/win11_sesion.py" python3 -B "$dir/$script"
