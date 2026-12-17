@@ -81,3 +81,22 @@
     background-color: #2d4767;
     border-radius: 6px;
 }
+
+/* El espacio fijo de la izquierda compensa los cuatro controles de la derecha. */
+#panel_window menubar > .panel-item-text {
+    min-width: 128px;
+    padding: 0;
+}
+
+#panel_window #session_menuitem,
+#panel_window #layout_menuitem,
+#panel_window #a11y_menuitem,
+#panel_window #power_menuitem {
+    min-width: 32px;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+#login_window infobar.info {
+    opacity: 0;
+}
