@@ -74,10 +74,16 @@ private const string[] ICONOS_AJUSTES = {
 private const string TERMINAL_XFCE = "xfce4-terminal.desktop";
 private const string TERMINAL_PERSONAL = "xfce-win11-terminal.desktop";
 private const string NAVEGADOR_XFCE = "xfce4-web-browser.desktop";
-private const string[] FAVORITOS = {
-    "xfce4-file-manager.desktop", NAVEGADOR_XFCE, "org.xfce.mousepad.desktop",
-    "xfce-settings-manager.desktop", TERMINAL_XFCE, "xfce4-taskmanager.desktop"
-};
+
+private string[] favoritos_por_defecto () {
+    return { "xfce4-file-manager.desktop", NAVEGADOR_XFCE, "org.xfce.mousepad.desktop",
+             "xfce-settings-manager.desktop", TERMINAL_XFCE, "xfce4-taskmanager.desktop" };
+}
+
+// GIO conserva la propiedad de las palabras clave y el catálogo solo las lee.
+[CCode (cname = "(gchar **) g_desktop_app_info_get_keywords", cheader_filename = "gio/gdesktopappinfo.h",
+        array_length = false, array_null_terminated = true)]
+private extern unowned string[]? palabras_clave (DesktopAppInfo app);
 
 private class EntradaCatalogo {
     public DesktopAppInfo app;
@@ -87,7 +93,7 @@ private class EntradaCatalogo {
     public EntradaCatalogo (DesktopAppInfo app) {
         this.app = app;
         nombre = app.get_display_name ().casefold ();
-        var palabras = app.get_keywords ();
+        unowned string[]? palabras = palabras_clave (app);
         campos = "%s %s %s %s %s".printf (nombre, app.get_name (), app.get_description () ?? "",
                                           app.get_executable () ?? "",
                                           palabras == null ? "" : string.joinv (" ", palabras)).casefold ();
@@ -115,7 +121,7 @@ internal class Inicio : Gtk.Window {
     private GenericArray<EntradaCatalogo>? catalogo;
     private DesktopAppInfo? mejor_resultado;
     private string consulta_mostrada = "";
-    private string[] favoritos = FAVORITOS;
+    private string[] favoritos = favoritos_por_defecto ();
     private bool lista_preparada;
     private bool leyendo_preferencias;
     private bool preferencias_cargadas;
@@ -290,7 +296,7 @@ internal class Inicio : Gtk.Window {
         item.add (fila);
         item.get_accessible ().set_name (texto);
         item.activate.connect (() => lanzar_comando (comando));
-        menu_energia.append (item);
+        Win11Gtk.agregar (menu_energia, item);
     }
 
     private static Image avatar () {
@@ -307,7 +313,7 @@ internal class Inicio : Gtk.Window {
 
     private static async string consultar (string[] comando, uint milisegundos) {
         try {
-            var proceso = new Subprocess.newv (comando, SubprocessFlags.STDOUT_PIPE | SubprocessFlags.STDERR_SILENCE);
+            var proceso = Win11Gio.crear (comando, SubprocessFlags.STDOUT_PIPE | SubprocessFlags.STDERR_SILENCE);
             var cancelar = new Cancellable ();
             uint espera = 0;
             espera = Timeout.add (milisegundos, () => {
@@ -368,7 +374,7 @@ internal class Inicio : Gtk.Window {
                 ids += id;
         }
         if (ids.length == 0)
-            ids = FAVORITOS;
+            ids = favoritos_por_defecto ();
         bool cambiaron = !preferencias_cargadas || string.joinv ("\n", favoritos) != string.joinv ("\n", ids);
         favoritos = ids;
         preferencias_cargadas = true;
@@ -424,7 +430,7 @@ internal class Inicio : Gtk.Window {
         catalogo = new GenericArray<EntradaCatalogo> ();
         foreach (var app in unicas)
             catalogo.add (new EntradaCatalogo (app));
-        catalogo.sort ((a, b) => strcmp (a.nombre, b.nombre));
+        catalogo.sort_values ((a, b) => strcmp (a.nombre, b.nombre));
         return catalogo;
     }
 

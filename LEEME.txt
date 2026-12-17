@@ -54,7 +54,8 @@ Whisker. Los lanzadores del perfil llaman a los ejecutables nativos cuando la
 instalación dispone de todos ellos. El administrador de tareas toma sus
 muestras de Linux y usa systemd para gestionar los servicios.
 
-Para compilar el administrador en Debian se requieren `valac`,
+La compilación requiere GLib 2.76 o posterior. Para compilar el administrador
+en Debian se requieren `valac`,
 `build-essential`, `pkg-config`, `libarchive-dev` y `libxml2-dev`.
 Para los componentes gráficos se requieren además `libgtk-3-dev`,
 `libwnck-3-dev`, `libstartup-notification0-dev`, `libxres-dev`,

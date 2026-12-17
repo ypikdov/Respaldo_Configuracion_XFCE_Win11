@@ -12,7 +12,7 @@ internal void aplicar_css (string css) throws Error {
 
 internal void ejecutar (string[] comando) {
     try {
-        new Subprocess.newv (comando, SubprocessFlags.NONE);
+        Win11Gio.crear (comando, SubprocessFlags.NONE);
     } catch (Error e) {
         warning ("%s", e.message);
     }

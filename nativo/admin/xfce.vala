@@ -236,7 +236,7 @@ internal class SesionXFCE {
                                         Posix.O_CREAT | Posix.O_WRONLY | Posix.O_APPEND | Posix.O_NOFOLLOW, 0600);
             if (stderr_fd >= 0)
                 proceso.take_stderr_fd (stderr_fd);
-            proceso.spawnv (args);
+            Win11Gio.lanzar (proceso, args);
             return;
         }
         string[] opciones = { "systemd-run", "--user", "--quiet", "--collect", "--property=Type=exec",

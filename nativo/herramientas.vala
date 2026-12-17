@@ -69,7 +69,7 @@ private void anclar_carpetas (string[] rutas) throws Error {
 }
 
 private void lanzar_utilidad (string[] comando) throws Error {
-    new Subprocess.newv (comando, SubprocessFlags.NONE);
+    Win11Gio.crear (comando, SubprocessFlags.NONE);
 }
 
 private void capturar () throws Error {
@@ -79,7 +79,7 @@ private void capturar () throws Error {
     if (DirUtils.create_with_parents (destino, 0755) != 0)
         throw new IOError.FAILED ("No se pudo preparar la carpeta de capturas.");
     string archivo = Path.build_filename (destino, new DateTime.now_local ().format ("Captura de pantalla %Y-%m-%d %H%M%S.png"));
-    var proceso = new Subprocess.newv ({ "xfce4-screenshooter", Environment.get_variable ("WIN11_CAPTURA_MODO") ?? "-r",
+    var proceso = Win11Gio.crear ({ "xfce4-screenshooter", Environment.get_variable ("WIN11_CAPTURA_MODO") ?? "-r",
                                         "-s", archivo }, SubprocessFlags.NONE);
     proceso.wait ();
     if (!FileUtils.test (archivo, FileTest.IS_REGULAR))

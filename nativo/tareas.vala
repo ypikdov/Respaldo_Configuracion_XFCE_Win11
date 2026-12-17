@@ -84,7 +84,7 @@ private async string consultar (string[] comando, uint timeout = 5000) {
     try {
         var lanzador = new SubprocessLauncher (SubprocessFlags.STDOUT_PIPE | SubprocessFlags.STDERR_SILENCE);
         lanzador.setenv ("LC_ALL", "C.UTF-8", true);
-        var p = lanzador.spawnv (comando);
+        var p = Win11Gio.lanzar (lanzador, comando);
         var cancelar = new Cancellable ();
         uint fuente = 0;
         fuente = Timeout.add (timeout, () => {
@@ -280,10 +280,12 @@ private class Administrador : ApplicationWindow {
     private string filtro = "";
     private string orden = "cpu";
     private bool descendente = true;
+    private Wnck.Handle gestor;
 
     public Administrador (Gtk.Application aplicacion) {
         Object (application: aplicacion, title: "Administrador de tareas", default_width: 1000, default_height: 640,
                 icon_name: "utilities-system-monitor");
+        gestor = new Wnck.Handle (Wnck.ClientType.APPLICATION);
         datos = new Muestra ();
         expandidos.insert (SECCIONES[0], true);
         expandidos.insert (SECCIONES[1], true);
@@ -486,7 +488,7 @@ private class Administrador : ApplicationWindow {
             }
             ramas.add (p);
         }
-        var pantalla = Wnck.Screen.get_default ();
+        unowned var pantalla = gestor.get_default_screen ();
         if (pantalla != null) {
             pantalla.force_update ();
             foreach (unowned var w in pantalla.get_windows ()) {
@@ -552,7 +554,7 @@ private class Administrador : ApplicationWindow {
 
     private void refrescar_procesos () {
         var grupos = agrupar ();
-        grupos.sort_with_data ((a, b) => {
+        grupos.sort_values_with_data ((a, b) => {
             int diferencia;
             switch (this.orden) {
                 case "nombre": diferencia = strcmp (a.nombre.casefold (), b.nombre.casefold ()); break;
@@ -611,7 +613,7 @@ private class Administrador : ApplicationWindow {
                     6, calor (grupo.mem * 200.0 / total), 7, calor (grupo.disco / 1e5), 8, grupo.icono,
                     9, id, 10, pids.str, 11, (int) Pango.Weight.NORMAL, -1);
                 if (grupo.miembros.length > 1) {
-                    grupo.miembros.sort ((a, b) => comparar (b.cpu, a.cpu));
+                    grupo.miembros.sort_values ((a, b) => comparar (b.cpu, a.cpu));
                     foreach (var p in grupo.miembros)
                         fila_proceso (fila, "%s  ·  PID %d".printf (p.nombre, p.pid), "pid:" + p.pid.to_string (),
                                       p.pid.to_string (), p.cpu, p.memoria, p.disco, grupo.icono, true, elegido);
@@ -655,7 +657,7 @@ private class Administrador : ApplicationWindow {
         var dialogo = new Dialog.with_buttons ("Crear nueva tarea", this, DialogFlags.MODAL, "Cancelar",
                                                ResponseType.CANCEL, "Aceptar", ResponseType.OK);
         dialogo.set_default_response (ResponseType.OK);
-        var interior = dialogo.get_content_area ();
+        unowned var interior = (Gtk.Box) Win11Gtk.contenido (dialogo);
         interior.border_width = 16;
         interior.spacing = 10;
         interior.add (rotulo ("Escribe el nombre del programa, carpeta o documento que quieres abrir."));
@@ -669,7 +671,7 @@ private class Administrador : ApplicationWindow {
             if (texto != "") {
                 try {
                     if (FileUtils.test (ruta, FileTest.EXISTS))
-                        new Subprocess.newv ({ "exo-open", ruta }, SubprocessFlags.NONE);
+                        Win11Gio.crear ({ "exo-open", ruta }, SubprocessFlags.NONE);
                     else
                         Process.spawn_command_line_async (texto);
                 } catch (Error e) {
@@ -720,7 +722,7 @@ private class Administrador : ApplicationWindow {
             if (coincide (p))
                 lista.add (p);
         }
-        lista.sort_with_data ((a, b) => {
+        lista.sort_values_with_data ((a, b) => {
             int diferencia;
             switch (this.orden) {
                 case "nombre": diferencia = strcmp (a.nombre.casefold (), b.nombre.casefold ()); break;
@@ -818,13 +820,16 @@ private class Administrador : ApplicationWindow {
     }
 
     private void elegir_recurso (string clave) {
-        graficas.foreach ((k, r) => {
-            var estilo = r.boton.get_style_context ();
+        var iterador = HashTableIter<string, Recurso> (graficas);
+        unowned string k;
+        unowned Recurso recurso;
+        while (iterador.next (out k, out recurso)) {
+            var estilo = recurso.boton.get_style_context ();
             if (k == clave)
                 estilo.add_class ("activa");
             else
                 estilo.remove_class ("activa");
-        });
+        }
         recursos.visible_child_name = clave;
     }
 
@@ -899,14 +904,17 @@ private class Administrador : ApplicationWindow {
         graficas.lookup ("mem").lectura.label = "%s/%s (%.0f%%)".printf (
             tam (datos.mem_total - datos.mem_libre), tam (datos.mem_total), datos.mem_pct ());
         graficas.lookup ("disco").lectura.label = "%s\n%.0f%%".printf (tipo, datos.disco_pct);
-        graficas.foreach ((clave, recurso) => {
-            if (clave.has_prefix ("red:")) {
-                var red = datos.redes.lookup (clave.substring (4));
+        var iterador = HashTableIter<string, Recurso> (graficas);
+        unowned string nombre;
+        unowned Recurso recurso;
+        while (iterador.next (out nombre, out recurso)) {
+            if (nombre.has_prefix ("red:")) {
+                var red = datos.redes.lookup (nombre.substring (4));
                 if (red != null)
                     recurso.lectura.label = "E: %s R: %s".printf (bits (red.envio), bits (red.recepcion));
             }
             recurso.mini.queue_draw ();
-        });
+        }
         string clave = recursos.visible_child_name ?? "cpu";
         var actual = graficas.lookup (clave);
         if (actual == null)
@@ -998,7 +1006,7 @@ private class Administrador : ApplicationWindow {
 
     private void cargar_arranque () {
         entradas.remove_all ();
-        string[] sistemas = Environment.get_system_config_dirs ();
+        unowned string[] sistemas = Win11Gio.directorios_configuracion ();
         for (int i = sistemas.length - 1; i >= 0; i--)
             leer_entradas (Path.build_filename (sistemas[i], "autostart"));
         leer_entradas (Path.build_filename (Environment.get_user_config_dir (), "autostart"));
@@ -1171,7 +1179,7 @@ private class Administrador : ApplicationWindow {
 
     private async void ejecutar_servicio (string accion, string nombre) {
         try {
-            var proceso = new Subprocess.newv ({ "pkexec", "systemctl", accion, nombre + ".service" }, SubprocessFlags.NONE);
+            var proceso = Win11Gio.crear ({ "pkexec", "systemctl", accion, nombre + ".service" }, SubprocessFlags.NONE);
             yield proceso.wait_async ();
         } catch (Error e) {
             aviso ("No se pudo ejecutar la acción del servicio", e.message);
@@ -1197,7 +1205,7 @@ private class Administrador : ApplicationWindow {
 
 private int main (string[] argumentos) {
     Environment.set_prgname ("win11-tareas");
-    var app = new Gtk.Application ("org.xfce.Win11Tareas", ApplicationFlags.FLAGS_NONE);
+    var app = new Gtk.Application ("org.xfce.Win11Tareas", ApplicationFlags.DEFAULT_FLAGS);
     app.activate.connect (() => {
         unowned var ventana = app.get_active_window ();
         if (ventana != null) {

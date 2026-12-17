@@ -13,7 +13,7 @@ private struct Indicador {
 
 private async string? consultar (string[] comando) {
     try {
-        var proceso = new Subprocess.newv (comando, SubprocessFlags.STDOUT_PIPE | SubprocessFlags.STDERR_SILENCE);
+        var proceso = Win11Gio.crear (comando, SubprocessFlags.STDOUT_PIPE | SubprocessFlags.STDERR_SILENCE);
         var cancelar = new Cancellable ();
         uint limite = 0;
         limite = Timeout.add (2000, () => {
@@ -142,9 +142,11 @@ private void dibujar (string ruta, string[] nombres) throws Error {
         int x = i * (TAM + HUECO);
         icono.composite (lienzo, x, 0, TAM, TAM, x, 0, 1, 1, Gdk.InterpType.BILINEAR, 255);
     }
-    uint8[] png;
-    lienzo.save_to_bufferv (out png, "png", null, null);
-    FileUtils.set_contents_full (ruta, (string) png, png.length, FileSetContentsFlags.CONSISTENT, 0644);
+    var buffer = new MemoryOutputStream.resizable ();
+    lienzo.save_to_streamv (buffer, "png", null, null);
+    unowned uint8[] png = buffer.get_data ();
+    FileUtils.set_contents_full (ruta, (string) png, (ssize_t) buffer.get_data_size (),
+                                FileSetContentsFlags.CONSISTENT, 0644);
 }
 
 private async bool imprimir (string directorio) {
@@ -177,8 +179,8 @@ private int main (string[] args) {
             string[] comando = { "wpctl" };
             for (int i = 2; i < args.length; i++)
                 comando += args[i];
-            new Subprocess.newv (comando, SubprocessFlags.NONE).wait_check ();
-            new Subprocess.newv ({ "xfce4-panel", "--plugin-event=genmon-46:refresh:bool:true" },
+            Win11Gio.crear (comando, SubprocessFlags.NONE).wait_check ();
+            Win11Gio.crear ({ "xfce4-panel", "--plugin-event=genmon-46:refresh:bool:true" },
                                  SubprocessFlags.NONE).wait_check ();
             return 0;
         } catch (Error e) {

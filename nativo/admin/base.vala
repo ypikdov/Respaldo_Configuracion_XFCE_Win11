@@ -118,6 +118,14 @@ internal string temporal_en (string ruta, string prefijo) throws Error {
     return creado;
 }
 
+internal bool es_propiedad_thunar (string? nombre) {
+    foreach (unowned string propiedad in PROPIEDADES_THUNAR) {
+        if (propiedad == nombre)
+            return true;
+    }
+    return false;
+}
+
 internal string[] palabras (string contenido) {
     string[] datos = {};
     foreach (var parte in contenido.split_set (" \t\r\n")) {
@@ -128,7 +136,7 @@ internal string[] palabras (string contenido) {
 }
 
 internal void ejecutar (string[] args) throws Error {
-    new Subprocess.newv (args, SubprocessFlags.NONE).wait_check ();
+    Win11Gio.crear (args, SubprocessFlags.NONE).wait_check ();
 }
 
 internal bool intentar (string[] args) {
@@ -141,7 +149,7 @@ internal bool intentar (string[] args) {
 }
 
 internal string salida (string[] args) throws Error {
-    var p = new Subprocess.newv (args, SubprocessFlags.STDOUT_PIPE | SubprocessFlags.STDERR_PIPE);
+    var p = Win11Gio.crear (args, SubprocessFlags.STDOUT_PIPE | SubprocessFlags.STDERR_PIPE);
     string? datos, error;
     p.communicate_utf8 (null, null, out datos, out error);
     if (!p.get_successful ())
@@ -188,13 +196,21 @@ internal class Bloqueo {
         directorio (ctx.estado, 0700);
         fd = Posix.open (unir (ctx.estado, "restauracion.lock"),
                          Posix.O_CREAT | Posix.O_RDWR | Posix.O_CLOEXEC | Posix.O_NOFOLLOW, 0600);
-        if (fd < 0 || flock (fd, LOCK_EX | LOCK_NB) != 0)
+        if (fd < 0 || flock (fd, LOCK_EX | LOCK_NB) != 0) {
+            liberar ();
             throw new Fallo.CONFIGURACION ("No se pudo obtener el bloqueo del perfil XFCE.");
+        }
+    }
+
+    public void liberar () {
+        if (fd >= 0) {
+            Posix.close (fd);
+            fd = -1;
+        }
     }
 
     ~Bloqueo () {
-        if (fd >= 0)
-            Posix.close (fd);
+        liberar ();
     }
 }
 

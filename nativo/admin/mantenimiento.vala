@@ -10,10 +10,6 @@ private const string PERFIL_UDEV = "ACTION==\"add|change\", KERNEL==\"sd[a-z]\",
 private const string PERFIL_AUDIO = "options snd_hda_intel power_save=0 power_save_controller=N\n";
 private const string[] UNIDADES_APT = { "apt-daily.service", "apt-daily-upgrade.service" };
 private const string[] SERVICIOS = { "ModemManager", "cups-browsed", "NetworkManager-wait-online" };
-private const string[] AUDIO_STOP = { "wireplumber.service", "pipewire-pulse.service", "pipewire.service",
-                                     "pipewire-pulse.socket", "pipewire.socket" };
-private const string[] AUDIO_START = { "pipewire.socket", "pipewire-pulse.socket", "pipewire.service",
-                                      "wireplumber.service", "pipewire-pulse.service" };
 
 private void requerir_root () throws Error {
     if (Posix.geteuid () != 0)
@@ -157,6 +153,10 @@ private void audio_usuario (string usuario, uint uid, string accion, string[] se
 }
 
 internal void reparar_audio (bool simular, bool revertir_audio) throws Error {
+    string[] audio_stop = { "wireplumber.service", "pipewire-pulse.service", "pipewire.service",
+                            "pipewire-pulse.socket", "pipewire.socket" };
+    string[] audio_start = { "pipewire.socket", "pipewire-pulse.socket", "pipewire.service",
+                             "wireplumber.service", "pipewire-pulse.service" };
     comprobar_destino (RUTA_AUDIO, PERFIL_AUDIO);
     if (revertir_audio) {
         stdout.printf ("Retirar %s. El valor de arranque se recupera al reiniciar.\n", RUTA_AUDIO);
@@ -212,14 +212,14 @@ internal void reparar_audio (bool simular, bool revertir_audio) throws Error {
             trx.aplicar ();
             sysfs (ahorro, "0\n");
             suspendido = true;
-            audio_usuario (usuario, uid, "stop", AUDIO_STOP);
+            audio_usuario (usuario, uid, "stop", audio_stop);
             Thread.usleep (1000000);
             sysfs (unir (driver, "unbind"), pci + "\n");
             desvinculado = true;
             Thread.usleep (2000000);
             sysfs (unir (driver, "bind"), pci + "\n");
             desvinculado = false;
-            audio_usuario (usuario, uid, "start", AUDIO_START);
+            audio_usuario (usuario, uid, "start", audio_start);
             suspendido = false;
         } catch (Error e) {
             trx.deshacer ();
@@ -228,7 +228,7 @@ internal void reparar_audio (bool simular, bool revertir_audio) throws Error {
                     sysfs (unir (driver, "bind"), pci + "\n");
                 sysfs (ahorro, anterior);
                 if (suspendido)
-                    audio_usuario (usuario, uid, "start", AUDIO_START);
+                    audio_usuario (usuario, uid, "start", audio_start);
             } catch (Error f) {
                 printerr ("No se pudo recuperar automáticamente el audio: %s\n", f.message);
             }

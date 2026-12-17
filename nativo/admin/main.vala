@@ -63,9 +63,10 @@ private int main (string[] args) {
                     foreach (var binario in BINARIOS)
                         stdout.printf ("%s\n", unir (ctx.helpers, binario));
                 } else {
-                    var bloqueo = new Bloqueo (ctx);
                     string etapa = DirUtils.make_tmp ("win11-compilar-XXXXXX");
+                    Bloqueo? bloqueo = null;
                     try {
+                        bloqueo = new Bloqueo (ctx);
                         compilar (ctx, etapa);
                         var trx = new Transaccion (ctx.estado, "antes-compilar-");
                         foreach (var binario in BINARIOS)
@@ -82,6 +83,8 @@ private int main (string[] args) {
                         stdout.printf ("Componentes compilados en %s\nCopia anterior: %s\n", ctx.helpers, trx.copia);
                     } finally {
                         limpiar (etapa);
+                        if (bloqueo != null)
+                            bloqueo.liberar ();
                     }
                 }
                 break;

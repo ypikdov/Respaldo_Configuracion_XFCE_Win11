@@ -107,7 +107,7 @@ private class BandejaAuxiliar {
     }
 
     private string arbol () throws Error {
-        var comando = new Subprocess.newv ({"xwininfo", "-root", "-tree"},
+        var comando = Win11Gio.crear ({"xwininfo", "-root", "-tree"},
                                           SubprocessFlags.STDOUT_PIPE | SubprocessFlags.STDERR_SILENCE);
         string? salida;
         comando.communicate_utf8 (null, null, out salida, null);

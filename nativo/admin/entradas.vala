@@ -52,18 +52,28 @@ internal string corregir_rutas (string contenido, Contexto ctx) throws Error {
                         { "/home/labpc/.config", ctx.config },
                         { "/home/labpc", ctx.casa } };
     var regex = new Regex ("/home/labpc(?:/\\.local/share(?:/xfce-win11)?|/\\.config)?(?![A-Za-z0-9_.-])");
-    string ajustado = regex.replace_eval (contenido, -1, 0, 0, (m, outstr) => {
-        string clave = m.fetch (0);
-        for (int i = 0; i < rutas.length[0]; i++) {
-            if (rutas[i,0] == clave) {
-                outstr.append (rutas[i,1]);
-                return false;
+    var ajustado = new StringBuilder ();
+    int anterior = 0;
+    MatchInfo m;
+    if (regex.match (contenido, 0, out m)) {
+        do {
+            int inicio, fin;
+            m.fetch_pos (0, out inicio, out fin);
+            ajustado.append (contenido.substring (anterior, inicio - anterior));
+            string clave = m.fetch (0);
+            string reemplazo = clave;
+            for (int i = 0; i < rutas.length[0]; i++) {
+                if (rutas[i,0] == clave) {
+                    reemplazo = rutas[i,1];
+                    break;
+                }
             }
-        }
-        outstr.append (clave);
-        return false;
-    });
-    return convertir (ajustado, ctx.helpers);
+            ajustado.append (reemplazo);
+            anterior = fin;
+        } while (m.next ());
+    }
+    ajustado.append (contenido.substring (anterior));
+    return convertir (ajustado.str, ctx.helpers);
 }
 
 internal void corregir_archivo (string archivo, Contexto ctx, bool rutas_antiguas) throws Error {

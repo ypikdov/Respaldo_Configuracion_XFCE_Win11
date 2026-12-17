@@ -136,7 +136,7 @@ private void combinar_thunar (Cambio c) throws Error {
             throw new Fallo.ARCHIVO ("El canal de Thunar no tiene contenido.");
         for (var n = raiz->children; n != null;) {
             var siguiente = n->next;
-            if (n->type == Xml.ElementType.ELEMENT_NODE && !(n->get_prop ("name") in PROPIEDADES_THUNAR)) {
+            if (n->type == Xml.ElementType.ELEMENT_NODE && !es_propiedad_thunar (n->get_prop ("name"))) {
                 n->unlink ();
                 delete n;
             }
@@ -340,6 +340,7 @@ private void activar (Contexto ctx, SesionXFCE sesion, Transaccion trx, CambiosX
 }
 
 internal void restaurar (Contexto ctx, string? elegida, bool simular) throws Error {
+    Bloqueo? bloqueo = null;
     string copia = buscar_copia (ctx, elegida);
     string etapa = DirUtils.make_tmp ("win11-restaurar-XXXXXX");
     try {
@@ -355,7 +356,7 @@ internal void restaurar (Contexto ctx, string? elegida, bool simular) throws Err
                 stdout.printf ("%s\n", item.destino);
             return;
         }
-        var bloqueo = new Bloqueo (ctx);
+        bloqueo = new Bloqueo (ctx);
         var sesion = new SesionXFCE (ctx);
         var transaccion = new Transaccion (ctx.estado);
         CambiosXFCE? ajustes = sesion.hay_panel ? new CambiosXFCE (sesion) : null;
@@ -392,6 +393,8 @@ internal void restaurar (Contexto ctx, string? elegida, bool simular) throws Err
         }
         stdout.printf ("Perfil restaurado.\n");
     } finally {
+        if (bloqueo != null)
+            bloqueo.liberar ();
         limpiar (etapa);
     }
 }
@@ -414,9 +417,10 @@ internal void instalar (Contexto ctx, bool simular) throws Error {
         }
         return;
     }
-    var bloqueo = new Bloqueo (ctx);
     string etapa = DirUtils.make_tmp ("win11-instalar-XXXXXX");
+    Bloqueo? bloqueo = null;
     try {
+        bloqueo = new Bloqueo (ctx);
         string helpers = unir (etapa, "ayudas");
         preparar_ayudas (ctx, helpers);
         var trx = new Transaccion (ctx.estado);
@@ -471,6 +475,8 @@ internal void instalar (Contexto ctx, bool simular) throws Error {
         stdout.printf ("Componentes nativos del perfil instalados.\n");
     } finally {
         limpiar (etapa);
+        if (bloqueo != null)
+            bloqueo.liberar ();
     }
 }
 
@@ -485,7 +491,7 @@ internal void revertir (Contexto ctx, string origen, bool simular) throws Error 
             continue;
         var datos = linea.split ("\t", 3);
         uint numero = 0;
-        if (datos.length != 3 || !uint.try_parse (datos[0], out numero) || !(datos[1] in new string[] { "0", "1" }))
+        if (datos.length != 3 || !uint.try_parse (datos[0], out numero) || (datos[1] != "0" && datos[1] != "1"))
             throw new Fallo.ARCHIVO ("El manifiesto de reversión está dañado.");
         uint8[] bytes = Base64.decode (datos[2]);
         int longitud = bytes.length;
@@ -507,23 +513,27 @@ internal void revertir (Contexto ctx, string origen, bool simular) throws Error 
         return;
     }
     var bloqueo = new Bloqueo (ctx);
-    var sesion = new SesionXFCE (ctx);
-    var trx = new Transaccion (ctx.estado, "antes-de-revertir-");
-    CambiosXFCE? ajustes = sesion.hay_panel ? new CambiosXFCE (sesion) : null;
-    foreach (var canal in CANALES) {
-        string archivo = unir (copia, canal + ".gvariant");
-        if (!FileUtils.test (archivo, FileTest.IS_REGULAR))
-            continue;
-        if (ajustes == null)
-            throw new Fallo.SESION ("Este respaldo incluye propiedades en vivo; abre la sesión XFCE para revertirlo.");
-        var perfil = new Ajustes ();
-        perfil.importar (Variant.parse (new VariantType ("a{sv}"), texto (archivo)));
-        ajustes.planificar (canal, sesion.todos (canal), perfil, true);
+    try {
+        var sesion = new SesionXFCE (ctx);
+        var trx = new Transaccion (ctx.estado, "antes-de-revertir-");
+        CambiosXFCE? ajustes = sesion.hay_panel ? new CambiosXFCE (sesion) : null;
+        foreach (var canal in CANALES) {
+            string archivo = unir (copia, canal + ".gvariant");
+            if (!FileUtils.test (archivo, FileTest.IS_REGULAR))
+                continue;
+            if (ajustes == null)
+                throw new Fallo.SESION ("Este respaldo incluye propiedades en vivo; abre la sesión XFCE para revertirlo.");
+            var perfil = new Ajustes ();
+            perfil.importar (Variant.parse (new VariantType ("a{sv}"), texto (archivo)));
+            ajustes.planificar (canal, sesion.todos (canal), perfil, true);
+        }
+        foreach (var c in cambios)
+            trx.agregar (c.origen, c.destino);
+        activar (ctx, sesion, trx, ajustes);
+        stdout.printf ("Configuración anterior recuperada.\n");
+    } finally {
+        bloqueo.liberar ();
     }
-    foreach (var c in cambios)
-        trx.agregar (c.origen, c.destino);
-    activar (ctx, sesion, trx, ajustes);
-    stdout.printf ("Configuración anterior recuperada.\n");
 }
 
 }

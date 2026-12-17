@@ -57,7 +57,7 @@ private async string? ejecutar (string[] comando) {
     try {
         var lanzador = new SubprocessLauncher (SubprocessFlags.STDOUT_PIPE | SubprocessFlags.STDERR_SILENCE);
         lanzador.setenv ("LC_ALL", "C.UTF-8", true);
-        var proceso = lanzador.spawnv (comando);
+        var proceso = Win11Gio.lanzar (lanzador, comando);
         var cancelar = new Cancellable ();
         bool agotado = false;
         uint limite = Timeout.add_seconds (3, () => {
@@ -383,7 +383,7 @@ private class Rapidos : Gtk.Window {
 
     private static void iniciar (string[] comando) {
         try {
-            new Subprocess.newv (comando, SubprocessFlags.NONE);
+            Win11Gio.crear (comando, SubprocessFlags.NONE);
         } catch (Error e) {
             warning ("%s", e.message);
         }

@@ -58,7 +58,8 @@ internal class Barra : Gtk.Window, AtajosBarra {
     private const int ANCHO_BANDEJA = 242;
     private const int MARGEN = 8;
 
-    private Wnck.Screen pantalla;
+    private Wnck.Handle gestor;
+    private unowned Wnck.Screen pantalla;
     private Gtk.EventBox superficie;
     private Fixed disposicion;
     private Box caja;
@@ -113,7 +114,8 @@ internal class Barra : Gtk.Window, AtajosBarra {
         mas.clicked.connect (menu_desbordamiento);
         caja.pack_end (mas, false, false, 0);
 
-        var wnck = Wnck.Screen.get_default ();
+        gestor = new Wnck.Handle (Wnck.ClientType.APPLICATION);
+        unowned var wnck = gestor.get_default_screen ();
         if (wnck == null)
             throw new IOError.NOT_SUPPORTED ("La barra de tareas necesita una sesión X11.");
         pantalla = wnck;
@@ -519,7 +521,7 @@ internal class Barra : Gtk.Window, AtajosBarra {
         item.get_accessible ().set_name (texto);
         if (accion != null)
             item.activate.connect (() => accion ());
-        menu.append (item);
+        Win11Gtk.agregar (menu, item);
         return item;
     }
 
@@ -540,7 +542,7 @@ internal class Barra : Gtk.Window, AtajosBarra {
     private void opcion_ventana (Gtk.Menu menu, Wnck.Window ventana, bool cerrar = false, string? texto = null) {
         ulong xid = ventana.get_xid ();
         opcion (menu, texto ?? ventana.get_name (), () => {
-            unowned var objetivo = Wnck.Window.get (xid);
+            unowned var objetivo = gestor.get_window (xid);
             if (objetivo != null) {
                 if (cerrar)
                     objetivo.close (Gtk.get_current_event_time ());
@@ -574,7 +576,7 @@ internal class Barra : Gtk.Window, AtajosBarra {
         var pin = anclados.buscar (clave);
         var app = evento != null && pin == null ? app_para_ventana (clave) : null;
         if (grupo != null && grupo.ventanas.length > 0 && (pin != null || app != null || cerrables.length > 0))
-            menu.append (new SeparatorMenuItem ());
+            Win11Gtk.agregar (menu, new SeparatorMenuItem ());
         if (pin != null)
             opcion (menu, "Abrir " + pin.get_name (), () => abrir (clave), "list-add-symbolic");
         if (evento != null && pin != null)
@@ -587,7 +589,7 @@ internal class Barra : Gtk.Window, AtajosBarra {
             var submenu = new Gtk.Menu ();
             foreach (var ventana in cerrables)
                 opcion_ventana (submenu, ventana, true);
-            opcion (menu, "Cerrar una ventana", null, "window-close-symbolic").set_submenu (submenu);
+            Win11Gtk.submenu (opcion (menu, "Cerrar una ventana", null, "window-close-symbolic"), submenu);
         }
         mostrar_menu (menu, boton, evento);
     }
@@ -599,7 +601,7 @@ internal class Barra : Gtk.Window, AtajosBarra {
         opcion (menu, "Administrador de tareas", abrir_tareas, "utilities-system-monitor-symbolic");
         opcion (menu, "Configuración de la barra de tareas", () => ejecutar ({ "xfce4-panel", "--preferences=1" }),
                 "preferences-system-symbolic");
-        menu.append (new SeparatorMenuItem ());
+        Win11Gtk.agregar (menu, new SeparatorMenuItem ());
         opcion (menu, "Mostrar escritorio", () => pantalla.toggle_showing_desktop (!pantalla.get_showing_desktop ()),
                 "user-desktop-symbolic");
         preparar_menu (menu, superficie);
@@ -627,7 +629,7 @@ internal class Barra : Gtk.Window, AtajosBarra {
         opcion (menu, "Terminal", () => ejecutar ({ "xfce4-terminal", "--working-directory", Environment.get_home_dir () }),
                 "utilities-terminal-symbolic");
         opcion (menu, "Ejecutar", () => ejecutar ({ "xfce4-appfinder", "--collapsed" }), "system-run-symbolic");
-        menu.append (new SeparatorMenuItem ());
+        Win11Gtk.agregar (menu, new SeparatorMenuItem ());
         opcion (menu, "Opciones de apagado", () => ejecutar ({ "xfce4-session-logout" }), "system-shutdown-symbolic");
         if (evento == null) {
             evento = new Gdk.Event (Gdk.EventType.KEY_PRESS);

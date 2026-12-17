@@ -95,7 +95,7 @@ private void abrir (string[] comando, bool oculto) throws Error {
     }
     foreach (var arg in comando)
         entorno += arg;
-    var proceso = new Subprocess.newv (entorno, SubprocessFlags.NONE);
+    var proceso = Win11Gio.crear (entorno, SubprocessFlags.NONE);
     if (restringido ())
         proceso.wait_check ();
 }

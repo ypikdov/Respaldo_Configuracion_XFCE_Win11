@@ -18,7 +18,7 @@ private int elegir_distribucion (Gdk.Rectangle area) {
     rejilla.column_homogeneous = true;
     rejilla.column_spacing = rejilla.row_spacing = 8;
     rejilla.margin = 12;
-    dialogo.get_content_area ().pack_start (rejilla, true, true, 0);
+    ((Gtk.Box) Win11Gtk.contenido (dialogo)).pack_start (rejilla, true, true, 0);
 
     for (int indice = 0; indice < OPCIONES.length; indice++) {
         var boton = new Button.with_label ("%d  %s".printf (indice + 1, OPCIONES[indice]));
@@ -66,7 +66,8 @@ private int main (string[] argumentos) {
     if (argumentos.length != 2)
         return 2;
 
-    var pantalla = Wnck.Screen.get_default ();
+    var gestor = new Wnck.Handle (Wnck.ClientType.APPLICATION);
+    unowned var pantalla = gestor.get_default_screen ();
     if (pantalla == null)
         return 1;
     pantalla.force_update ();
@@ -110,7 +111,7 @@ private int main (string[] argumentos) {
                 break;
             var xid = ventana.get_xid ();
             int eleccion = elegir_distribucion (area);
-            ventana = Wnck.Window.get (xid);
+            ventana = gestor.get_window (xid);
             if (ventana != null && eleccion >= 1 && eleccion <= OPCIONES.length)
                 colocar (ventana, area, (eleccion - 1) % 2, eleccion <= 4 ? 0 : 1, eleccion <= 2 ? 1 : 2);
             break;

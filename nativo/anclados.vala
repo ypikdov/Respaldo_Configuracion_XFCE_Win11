@@ -109,7 +109,7 @@ internal class Anclados : Object {
                 warning ("No se pudieron leer los anclados: %s", e.message);
         }
 
-        ordenados.sort ((a, b) => a.orden == b.orden ? strcmp (a.clave, b.clave) : (a.orden < b.orden ? -1 : 1));
+        ordenados.sort_values ((a, b) => a.orden == b.orden ? strcmp (a.clave, b.clave) : (a.orden < b.orden ? -1 : 1));
         ultimo_orden = ordenados.length == 0 ? 2 : 0;
         foreach (var anclado in ordenados) {
             ultimo_orden = uint64.max (ultimo_orden, anclado.orden);
