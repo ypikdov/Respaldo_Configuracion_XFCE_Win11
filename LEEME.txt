@@ -6,36 +6,88 @@ los ajustes rápidos, las notificaciones, el fondo, los iconos, los cursores
 y los atajos de XFCE y de su terminal. También recupera la barra que agrupa
 Inicio, los anclados y las ventanas, y la vista y los accesos rápidos de Thunar.
 
-## Restaurar
+## Instalar, restaurar y revertir
 
-Desde esta carpeta, ejecuta con tu cuenta normal:
+El administrador del perfil está escrito en Vala. En esta cuenta se instala
+como `~/.local/bin/xfce-win11`. Ejecuta los comandos desde la carpeta del
+proyecto o indica su ubicación con `--proyecto`.
 
-    bash restaurar_respaldo.sh
+    xfce-win11 instalar --simular
+    xfce-win11 instalar
 
-Si XFCE está activo, se recarga el panel directamente en la sesión.
-Con la sesión gráfica cerrada, el diseño se carga al volver a entrar.
-Para verificar el respaldo y ver los destinos sin escribir en la cuenta:
+`instalar` actualiza los binarios y lanzadores de un perfil existente. En una
+cuenta nueva prepara el diseño desde el respaldo. También puedes restaurar
+el último respaldo de forma explícita.
 
-    bash restaurar_respaldo.sh --simular
+    xfce-win11 restaurar --simular
+    xfce-win11 restaurar
 
-El restaurador comprueba la suma SHA-256 antes de aplicar la copia. Guarda los
-elementos que sustituye bajo `~/.local/state/xfce-win11/` y muestra su ruta
-al ejecutar. Se requiere Python con `tarfile.data_filter` y los complementos
-de XFCE del perfil. La bandeja y los atajos de ventanas usan X11.
+`restaurar --copia RUTA` permite elegir otra carpeta `copias/actual_*/`.
+La restauración comprueba la suma SHA-256 y prepara los archivos en una
+carpeta temporal. Guarda los elementos sustituidos bajo
+`~/.local/state/xfce-win11/` y muestra el destino de la copia.
+
+    xfce-win11 revertir --copia RUTA --simular
+    xfce-win11 revertir --copia RUTA
+
+Con una sesión XFCE abierta, los cambios se aplican también a XFConf y el panel
+se vuelve a iniciar. Con la sesión cerrada, se cargan al volver a entrar.
+
+## Componentes nativos en Vala
+
+Inicio, la barra de tareas, Ajustes rápidos y las acciones de ventanas usan
+Vala y GTK 3 con las mismas entradas de XFCE. Inicio prepara el catálogo al
+buscar o abrir «Todas las aplicaciones». Los favoritos de Inicio se leen
+de XFConf y la barra conserva sus anclados y su orden en `barra-anclados/`.
+Ajustes rápidos consulta la red y el audio de forma asíncrona y agrupa los
+cambios del deslizador.
+
+Los indicadores de red, volumen e idioma también usan Vala. Genmon conserva
+sus iconos, textos, clics e intervalos. El indicador de idioma lee la
+distribución directamente de X11 y el de red consulta la señal del punto de
+acceso activo en NetworkManager. El volumen sigue consultando la salida
+predeterminada con `wpctl`.
+
+También usan Vala el administrador de tareas, la bandeja auxiliar, el recorte
+de pantalla, las acciones de archivos de Thunar y el menú de encendido de
+Whisker. Los lanzadores del perfil llaman a los ejecutables nativos cuando la
+instalación dispone de todos ellos. El administrador de tareas toma sus
+muestras de Linux y usa systemd para gestionar los servicios.
+
+Para compilar el administrador en Debian se requieren `valac`,
+`build-essential`, `pkg-config`, `libarchive-dev` y `libxml2-dev`.
+Para los componentes gráficos se requieren además `libgtk-3-dev`,
+`libwnck-3-dev`, `libstartup-notification0-dev`, `libxres-dev`,
+`libx11-dev` y `libxi-dev`.
+
+    make
+    ./.build/xfce-win11 compilar
+
+Los binarios se cargan al iniciar cada componente. Inicio y la barra comparten
+un proceso residente. Ajustes rápidos tiene su propio proceso. Ambos se
+inician al entrar en la sesión de XFCE.
 
 La operación trabaja en la cuenta de usuario. La información de disco,
 servicios, arranque y USB está en `estado_sistema.json` y en la sección
 `sistema/` del archivo comprimido para consulta. La restauración visual
 excluye también las tareas de precarga de la cuenta.
 
-## Prioridad de disco de las actualizaciones automáticas
+## Mantenimiento del sistema
 
-En Debian con systemd, este ajuste baja la prioridad de E/S de los servicios
-`apt-daily` y `apt-daily-upgrade` al nivel 7 de la clase normal. Las tareas
-automáticas conservan su programación y ceden acceso al disco a las aplicaciones
-con mayor prioridad cuando hay competencia.
+Las operaciones de mantenimiento son independientes del perfil del
+escritorio. Usa `--simular` para consultar el plan sin sudo.
 
-    sudo bash optimizar_apt_io.sh
+    xfce-win11 prioridad-apt --simular
+    xfce-win11 optimizar-sistema --simular
+    xfce-win11 reparar-audio --simular
+
+Para aplicar una operación, ejecuta el binario instalado con sudo e indica
+el comando correspondiente.
+
+    sudo "$HOME/.local/bin/xfce-win11" prioridad-apt
+
+Cada operación admite `--revertir`. Las copias de mantenimiento se guardan
+en `/var/lib/xfce-win11/`.
 
 ## Atajos del perfil
 
