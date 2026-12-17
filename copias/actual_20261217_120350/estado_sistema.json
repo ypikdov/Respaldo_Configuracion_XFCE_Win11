@@ -1,0 +1,41 @@
+{
+  "fecha_captura": "2026-12-17T12:03:50-06:00",
+  "version_xfce_win11": "86ffbb8c49b6310f05ebee6af7f140e786ba15a2",
+  "arquitectura": "x86_64",
+  "app_red_visible": "false",
+  "prioridad_disco_apt": {
+    "apt-daily.service": "7",
+    "apt-daily-upgrade.service": "7"
+  },
+  "planificador_disco": "none mq-deadline [bfq]",
+  "memoria_sysctl": {
+    "vm.swappiness": "10",
+    "vm.vfs_cache_pressure": "50",
+    "vm.dirty_background_ratio": "5",
+    "vm.dirty_ratio": "10"
+  },
+  "ejecutables_sha256": {
+    "usuario/.local/bin/xfce-win11": "1147528ca91cbef0c5db20b7993217011081e677c0e4ed4721db925e63993f64",
+    "usuario/.local/share/xfce-win11/win11_inicio_nativo": "c6a468b60191e61f81b7d6165da465312735d59b3f10a8e752c2b862cd97eef8",
+    "usuario/.local/share/xfce-win11/win11_ajustes_rapidos_nativo": "0abf396147ec48fb38f0191293328472a8781aec0ed502056ddcb68ad772ae0b",
+    "usuario/.local/share/xfce-win11/win11_ventanas_nativo": "a525ba6f0f34a9763d598ae4df2fa8d87af34397ab4b1542267486b74037ab55",
+    "usuario/.local/share/xfce-win11/win11_estado_nativo": "e9d12d4f97832eb82ebf0feff1c01d0992a4821de87996f5420efdceab99b41b",
+    "usuario/.local/share/xfce-win11/win11_idioma_nativo": "e19fe3851a32de707628c5c7ac0ea731ec3060a01b85cacb403b0b4b3f66904b",
+    "usuario/.local/share/xfce-win11/win11_control_nativo": "a357d5237bfbf60c9fc0d0baab461131bd67d0185c5b9ba109b4ff9a92e126eb",
+    "usuario/.local/share/xfce-win11/win11_herramientas_nativo": "4754b5d802727cde6e383f0707a6d62eea54e9334126fda3931f7b774e80465e",
+    "usuario/.local/share/xfce-win11/win11_tareas_nativo": "8cc20411f3b2f2724810131986c2c3cfc18f058df2583f5ead975c7a984e31e2"
+  },
+  "paquetes": {
+    "xfce4-panel": "4.20.4-1",
+    "xfdesktop4": "4.20.1-1",
+    "xfwm4": "4.20.0-1",
+    "thunar": "4.20.2-1+deb13u1",
+    "xfce4-terminal": "1.1.4-1",
+    "xfce4-genmon-plugin": "4.1.1-1+b3",
+    "xfce4-whiskermenu-plugin": "2.9.2-1",
+    "libglib2.0-0t64": "2.84.4-3~deb13u5",
+    "libwnck-3-0": "43.2-1",
+    "pipewire": "1.4.2-1",
+    "wireplumber": "0.5.8-2"
+  }
+}

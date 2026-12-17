@@ -8,7 +8,8 @@ private GenericArray<Cambio> seleccionar (Contexto ctx) {
     var archivos = new GenericArray<Cambio> ();
     foreach (var nombre in new string[] {
         "xfce4/panel", "xfce4/desktop", "xfce4/terminal/accels.scm", "gtk-3.0/panel-win11.css",
-        "gtk-3.0/menus-win11.css", "gtk-3.0/gtk.css", "gtk-3.0/bookmarks", "Thunar/uca.xml"
+        "gtk-3.0/menus-win11.css", "gtk-3.0/explorador-win11.css", "gtk-3.0/gtk.css",
+        "gtk-3.0/bookmarks", "Thunar/uca.xml"
     })
         archivos.add (seleccion (".config/" + nombre, unir (ctx.config, nombre)));
     foreach (var canal in CANALES) {
@@ -203,7 +204,7 @@ private bool adaptar (Cambio c, Contexto ctx) throws Error {
     if (c.destino == unir (ctx.config, "gtk-3.0/gtk.css") && FileUtils.test (c.destino, FileTest.IS_REGULAR)) {
         string actual = texto (c.destino);
         string imports = "";
-        foreach (var nombre in new string[] { "panel-win11.css", "menus-win11.css" }) {
+        foreach (var nombre in new string[] { "panel-win11.css", "menus-win11.css", "explorador-win11.css" }) {
             string linea = "@import url(\"%s\");".printf (nombre);
             if (FileUtils.test (unir (Path.get_dirname (c.origen), nombre), FileTest.IS_REGULAR) &&
                 !(linea in actual.split ("\n")))
@@ -271,22 +272,25 @@ private void comprobar_panel (Ajustes perfil) throws Error {
         throw new Fallo.ARCHIVO ("El respaldo no identifica el panel principal y sus complementos.");
 }
 
-private void preparar_ayudas (Contexto ctx, string etapa, string? origen = null) throws Error {
+private bool contiene_binarios (string carpeta) {
+    foreach (var nombre in BINARIOS) {
+        var binario = unir (carpeta, nombre);
+        if (!FileUtils.test (binario, FileTest.IS_EXECUTABLE) || enlace (binario))
+            return false;
+    }
+    return true;
+}
+
+private void preparar_ayudas (Contexto ctx, string etapa) throws Error {
     directorio (etapa);
     foreach (var anterior in LEGADOS)
         quitar (unir (etapa, anterior));
-    string buscar = origen ?? ctx.helpers;
-    bool binarios_completos = true;
-    foreach (var nombre in BINARIOS) {
-        var binario = unir (buscar, nombre);
-        if (!FileUtils.test (binario, FileTest.IS_EXECUTABLE) || enlace (binario)) {
-            binarios_completos = false;
-            break;
-        }
-    }
-    if (binarios_completos) {
+
+    if (contiene_binarios (etapa))
+        return;
+    if (contiene_binarios (ctx.helpers)) {
         foreach (var nombre in BINARIOS)
-            copiar (unir (buscar, nombre), unir (etapa, nombre));
+            copiar (unir (ctx.helpers, nombre), unir (etapa, nombre));
     } else {
         compilar (ctx, etapa);
     }
