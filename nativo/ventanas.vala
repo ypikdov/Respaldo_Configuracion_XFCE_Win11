@@ -79,6 +79,19 @@ private int main (string[] argumentos) {
         return 0;
     }
 
+    if (accion == "minimize-all") {
+        unowned var espacio = pantalla.get_active_workspace ();
+        foreach (unowned var abierta in pantalla.get_windows ()) {
+            var tipo = abierta.get_window_type ();
+            if ((tipo == Wnck.WindowType.NORMAL || tipo == Wnck.WindowType.DIALOG)
+                && !abierta.is_skip_tasklist () && !abierta.is_minimized ()
+                && (espacio == null || abierta.is_on_workspace (espacio)))
+                abierta.minimize ();
+        }
+        display.sync ();
+        return 0;
+    }
+
     unowned var ventana = pantalla.get_active_window ();
     if (ventana == null || ventana.get_window_type () == Wnck.WindowType.DESKTOP
         || ventana.get_window_type () == Wnck.WindowType.DOCK)

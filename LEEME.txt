@@ -48,6 +48,10 @@ distribución directamente de X11 y el de red consulta la señal del punto de
 acceso activo en NetworkManager. El volumen sigue consultando la salida
 predeterminada con `wpctl`.
 
+Al entrar en la sesión, Ajustes rápidos reproduce un cuarto de segundo de
+silencio. PipeWire 1.4.2 necesita esa primera reproducción para aplicar el
+volumen guardado; sin ella, WirePlumber lo sustituye por el 100 %.
+
 También usan Vala el administrador de tareas, la bandeja auxiliar, el recorte
 de pantalla, las acciones de archivos de Thunar y el menú de encendido de
 Whisker. Los lanzadores del perfil llaman a los ejecutables nativos cuando la
@@ -80,6 +84,7 @@ escritorio. Usa `--simular` para consultar el plan sin sudo.
 
     xfce-win11 prioridad-apt --simular
     xfce-win11 optimizar-sistema --simular
+    xfce-win11 optimizar-arranque --simular
     xfce-win11 reparar-audio --simular
 
 Para aplicar una operación, ejecuta el binario instalado con sudo e indica
@@ -89,6 +94,13 @@ el comando correspondiente.
 
 Cada operación admite `--revertir`. Las copias de mantenimiento se guardan
 en `/var/lib/xfce-win11/`.
+
+`optimizar-arranque` deja la espera de GRUB en 3 segundos, desactiva Winbind
+y Samba AD DC si el equipo no pertenece a un dominio y evita que la copia de
+dpkg y la limpieza de sesiones de PHP se ejecuten al encender. La copia de
+dpkg pasa a hacerse 10 minutos después. Las carpetas compartidas siguen
+activas. Con `--revertir` se recuperan los valores de Debian: 5 segundos,
+ambos servicios activados y los horarios originales.
 
 ## Atajos del perfil
 
@@ -104,6 +116,7 @@ en `/var/lib/xfce-win11/`.
 | Win+L | Bloquear la sesión |
 | Win+P | Elegir la configuración de pantallas |
 | Win+D | Mostrar u ocultar el escritorio |
+| Win+M | Minimizar todas las ventanas |
 | Win+Izquierda/Derecha | Acoplar a la mitad de la pantalla |
 | Win+Arriba / Win+Abajo | Maximizar / restaurar o minimizar |
 | Win+Z | Elegir una mitad o un cuadrante con el ratón o con 1–6 |

@@ -9,6 +9,7 @@ private void ayuda () {
   revertir --copia RUTA    Recupera un respaldo creado por este administrador
   prioridad-apt            Ajusta la prioridad de disco de las tareas de APT
   optimizar-sistema        Aplica los ajustes de memoria, disco y servicios
+  optimizar-arranque       Reduce las esperas al encender el equipo
   reparar-audio            Reinicia el audio Intel HDA compatible
 
   --simular                Muestra el plan sin aplicar cambios
@@ -48,7 +49,7 @@ private int main (string[] args) {
             ayuda ();
             return 0;
         }
-        bool sistema = accion in new string[] { "prioridad-apt", "optimizar-sistema", "reparar-audio" };
+        bool sistema = accion in new string[] { "prioridad-apt", "optimizar-sistema", "optimizar-arranque", "reparar-audio" };
         if (retroceder && !sistema)
             throw new Fallo.CONFIGURACION ("Usa «revertir --copia RUTA» para el perfil de XFCE.");
         if (copia != null && accion != "restaurar" && accion != "revertir")
@@ -96,6 +97,7 @@ private int main (string[] args) {
                 break;
             case "prioridad-apt": prioridad_apt (simular, retroceder); break;
             case "optimizar-sistema": optimizar (simular, retroceder); break;
+            case "optimizar-arranque": optimizar_arranque (simular, retroceder); break;
             case "reparar-audio": reparar_audio (simular, retroceder); break;
             default: throw new Fallo.CONFIGURACION ("Comando desconocido: %s", accion);
         }

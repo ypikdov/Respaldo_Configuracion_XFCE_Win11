@@ -66,7 +66,7 @@ private async int senal_wifi (string dispositivo, bool varias) {
 }
 
 private async Indicador? leer_red () {
-    var salida = yield consultar ({ "nmcli", "-t", "-f", "DBUS-PATH,TYPE,STATE,CONNECTION", "dev" });
+    var salida = yield consultar ({ "nmcli", "-t", "-e", "no", "-f", "DBUS-PATH,TYPE,STATE,CONNECTION", "dev" });
     if (salida == null)
         return null;
     string ruta = "";
@@ -112,7 +112,7 @@ private async Indicador leer_volumen () {
     }
     int porcentaje = 0;
     if (volumen.is_finite () && volumen > 0 && volumen <= int.MAX / 100.0)
-        porcentaje = (int) (volumen * 100);
+        porcentaje = (int) Math.rint (volumen * 100);
     if ("MUTED" in salida || porcentaje == 0)
         return Indicador (silenciado, "Silenciado");
     string nivel = porcentaje >= 66 ? "high" : porcentaje >= 33 ? "medium" : "low";

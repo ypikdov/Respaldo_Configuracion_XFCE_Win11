@@ -5,6 +5,11 @@
     color: #213044;
 }
 
+/* Los complementos externos usan su propia ventana y repetirían el borde de la barra por tramos. */
+#XfcePanelWindowWrapper.xfce4-panel.background {
+    border: 0;
+}
+
 .xfce4-panel button {
     background: transparent;
     border: 0;
@@ -194,4 +199,12 @@
 .xfce4-panel #xfce4-notification-plugin {
     margin: 4px 0;
     padding: 4px;
+}
+
+/* La franja de autoocultación de la bandeja auxiliar no debe dibujarse sobre otras ventanas. */
+#XfcePanelWindowHidden.panel-2-hidden {
+    opacity: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
 }

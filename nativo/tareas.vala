@@ -885,7 +885,7 @@ private class Administrador : ApplicationWindow {
             if (c[2] == "inet6" && !ip6.contains (nic))
                 ip6.insert (nic, ip);
         }
-        string conexiones = yield consultar ({ "nmcli", "-t", "-f", "DEVICE,CONNECTION", "dev" }, 1500);
+        string conexiones = yield consultar ({ "nmcli", "-t", "-e", "no", "-f", "DEVICE,CONNECTION", "dev" }, 1500);
         nombres_red.remove_all ();
         foreach (var linea in conexiones.split ("\n")) {
             var p = linea.split (":", 2);

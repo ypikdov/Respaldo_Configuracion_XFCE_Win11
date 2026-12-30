@@ -79,6 +79,27 @@ private async string? ejecutar (string[] comando) {
     }
 }
 
+private async double volumen_actual () {
+    var campos = ((yield ejecutar ({ "wpctl", "get-volume", SALIDA_AUDIO })) ?? "").strip ().split (" ");
+    double volumen = 0;
+    return campos.length >= 2 && double.try_parse (campos[1], out volumen) ? volumen : -1;
+}
+
+// PipeWire 1.4.2 no publica el volumen de una salida que aún no ha sonado, y WirePlumber
+// guarda entonces el 100 % sobre el valor del usuario. Un instante de silencio lo evita.
+private async void activar_salida () {
+    string ruta = Path.build_filename (Environment.get_user_runtime_dir (), "win11-silencio.raw");
+    try {
+        FileUtils.set_data (ruta, new uint8[48000]);
+    } catch (FileError e) {
+        warning ("%s", e.message);
+        return;
+    }
+    yield ejecutar ({ "pw-cat", "--playback", "--raw", "--rate", "48000", "--channels", "2",
+                      "--format", "s16", ruta });
+    FileUtils.unlink (ruta);
+}
+
 private class Rapidos : Gtk.Window {
     private const int ANCHO = 360;
     private const int HUECO = 12;
@@ -233,7 +254,7 @@ private class Rapidos : Gtk.Window {
     private async void leer_estado () {
         uint revision = revision_audio;
         var radios = ((yield ejecutar ({ "nmcli", "-t", "radio", "all" })) ?? "").strip ().split (":");
-        string dispositivos = (yield ejecutar ({ "nmcli", "-t", "-f", "TYPE,STATE,CONNECTION", "dev" })) ?? "";
+        string dispositivos = (yield ejecutar ({ "nmcli", "-t", "-e", "no", "-f", "TYPE,STATE,CONNECTION", "dev" })) ?? "";
         string notific = (yield ejecutar ({ "xfconf-query", "-c", "xfce4-notifyd", "-p", "/do-not-disturb" })) ?? "";
         string audio = (yield ejecutar ({ "wpctl", "get-volume", SALIDA_AUDIO })) ?? "";
         string nodo = audio == "" ? "" : ((yield ejecutar ({ "wpctl", "inspect", SALIDA_AUDIO })) ?? "");
@@ -333,11 +354,27 @@ private class Rapidos : Gtk.Window {
         ocupado = false;
     }
 
+    public async void preparar_audio () {
+        // Al entrar en la sesión, WirePlumber puede tardar en crear la salida.
+        for (int intento = 0; intento < 20; intento++) {
+            if ((yield volumen_actual ()) >= 0) {
+                yield activar_salida ();
+                programar_refresco ();
+                return;
+            }
+            Timeout.add_seconds (1, preparar_audio.callback);
+            yield;
+        }
+    }
+
     private async void aplicar_volumen (int nivel) {
         if ((yield ejecutar ({ "wpctl", "set-volume", SALIDA_AUDIO, "%d%%".printf (nivel) })) == null) {
             leer_pendiente = true;
             return;
         }
+        double volumen = yield volumen_actual ();
+        if (volumen >= 0 && (volumen * 100 - nivel).abs () > 1)
+            yield activar_salida ();
         if (silencio && nivel > 0) {
             if ((yield ejecutar ({ "wpctl", "set-mute", SALIDA_AUDIO, "0" })) != null)
                 silencio = false;
@@ -447,6 +484,7 @@ private int main (string[] argumentos) {
     StyleContext.add_provider_for_screen (pantalla, proveedor, STYLE_PROVIDER_PRIORITY_APPLICATION);
     var rapidos = new Rapidos ();
     Unix.signal_add (Posix.Signal.USR1, rapidos.alternar);
+    rapidos.preparar_audio.begin ();
     if (Environment.get_variable ("WIN11_INICIO_OCULTO") != "1")
         Idle.add (rapidos.mostrar);
     Gtk.main ();

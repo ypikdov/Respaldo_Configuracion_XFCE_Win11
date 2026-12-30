@@ -29,7 +29,7 @@ internal void compilar (Contexto ctx, string destino) throws Error {
         construir (fuentes, etapa, "win11_inicio_nativo", { "gtk+-3.0", "gdk-x11-3.0", "libwnck-3.0", "win11-gtk", "win11-wnck", "gio-unix-2.0", "posix" },
                    { "-X", "-lm", "-X", "-DWNCK_I_KNOW_THIS_IS_UNSTABLE" },
                    { "escritorio", "inicio", "barra", "anclados", "energia_icono" });
-        construir (fuentes, etapa, "win11_estado_nativo", { "gtk+-3.0", "posix" }, {}, { "estado" });
+        construir (fuentes, etapa, "win11_estado_nativo", { "gtk+-3.0", "posix" }, { "-X", "-lm" }, { "estado" });
         construir (fuentes, etapa, "win11_idioma_nativo", { "x11" }, {}, { "idioma" });
         construir (fuentes, etapa, "win11_control_nativo", { "posix" }, {}, { "control" });
         construir (fuentes, etapa, "win11_herramientas_nativo", { "win11-xinput", "gtk+-3.0", "gdk-x11-3.0", "x11", "posix" },
