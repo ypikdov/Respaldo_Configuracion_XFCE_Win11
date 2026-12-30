@@ -14,24 +14,23 @@ hay una versión nueva.
 | --- | --- |
 | `perfil.txt` | Paquetes que usa el perfil de XFCE y su compilación |
 | `programas.txt` | Aplicaciones y herramientas de Debian |
-| `externos.txt` | Claude Desktop y Visual Studio Code, desde los repositorios de sus fabricantes |
-| `descargas.txt` | GitHub Desktop y PI-Desktop, con su suma SHA-256 |
-| `fuentes/` | Repositorios de los fabricantes y sus claves públicas |
+| `externos.txt` | Visual Studio Code, desde el repositorio de Microsoft |
+| `descargas.txt` | PI-Desktop, con su suma SHA-256 |
+| `android-studio.txt` | Android Studio 2026.2.3 Patch 1, con su suma SHA-256 |
+| `fuentes/` | Repositorio de Microsoft y su clave pública |
 | `todos-los-paquetes.tsv` | Todos los paquetes instalados y su versión, para consulta |
 
-## Programas que se instalan a mano
+Android Studio se instala en `~/.local/opt/android-studio`. El instalador
+pregunta antes de descargarlo, porque Google exige aceptar sus
+[términos](https://developer.android.com/studio). Al abrirlo por primera vez,
+descarga el SDK de Android, que incluye adb y fastboot.
 
-No se distribuyen como paquetes de Debian. Las versiones son las del equipo de
+## Programas que no se instalan
+
+El instalador deja fuera los programas que no son esenciales: Claude Desktop,
+Claude Code, ChatGPT, GitHub Desktop, Antigravity IDE, uv y MTKClient. Algunos
+aparecen en `todos-los-paquetes.tsv` porque esa lista describe el equipo de
 origen.
-
-| Programa | Versión | Página oficial |
-| --- | --- | --- |
-| Android Studio | 262.10968.63 | <https://developer.android.com/studio> |
-| Android SDK (adb y fastboot) | Desde Android Studio | <https://developer.android.com/tools/releases/platform-tools> |
-| Antigravity IDE | 2.10.0 | <https://antigravity.google/download> |
-| Claude Code | 2.1.358 | <https://code.claude.com/docs/en/setup> |
-| uv | 0.13.14 | <https://docs.astral.sh/uv/getting-started/installation/> |
-| MTKClient | Repositorio Git | <https://github.com/bkerler/mtkclient> |
 
 ## Después de instalar
 

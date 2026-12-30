@@ -1,3 +1,2 @@
 # Programas de los repositorios de sus fabricantes, definidos en fuentes/.
-claude-desktop
 code

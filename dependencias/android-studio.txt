@@ -1,0 +1,2 @@
+# Archivo oficial de Android Studio 2026.2.3 Patch 1: suma SHA-256 y dirección.
+f2f7667e61226e0550d41f3382cd3da68774464b99146d5daa2e744bfda9cad9 https://edgedl.me.gvt1.com/android/studio/ide-zips/2026.2.3.7/android-studio-rabbit3-patch1-linux.tar.gz

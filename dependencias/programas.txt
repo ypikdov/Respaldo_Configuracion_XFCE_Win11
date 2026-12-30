@@ -23,7 +23,6 @@ libreoffice-calc
 libreoffice-draw
 libreoffice-impress
 libreoffice-writer
-qemu-system-x86
 
 # Desarrollo
 git
