@@ -106,6 +106,10 @@ internal class Inicio : Gtk.Window {
     private const int SOMBRA = 16;
     private const int HUECO = 12;
     private const int COLUMNAS = 6;
+    private const int ALTO_MOSAICO = 84;
+    private const string XFCONF = "org.xfce.Xfconf";
+    private const string CANAL_PANEL = "xfce4-panel";
+    private const string RUTA_FAVORITOS = "/plugins/plugin-19/favorites";
     private const int RECOMENDADOS = 6;
 
     public Barra? barra { get; set; }
@@ -124,7 +128,7 @@ internal class Inicio : Gtk.Window {
     private string[] favoritos = favoritos_por_defecto ();
     private bool lista_preparada;
     private bool leyendo_preferencias;
-    private bool preferencias_cargadas;
+    private DBusConnection? xfconf;
     private int64 oculto_en;
 
     public Inicio () throws Error {
@@ -212,9 +216,10 @@ internal class Inicio : Gtk.Window {
         caja.pack_start (cabecera ("Anclado", "Todas las aplicaciones", mostrar_todas), false, false, 0);
         anclados = new Grid ();
         anclados.column_homogeneous = true;
-        anclados.margin_top = 12;
-        anclados.set_size_request (-1, 84 * 3);
-        caja.pack_start (anclados, false, false, 0);
+        var rejilla = desplazar (anclados);
+        rejilla.margin_top = 12;
+        rejilla.set_min_content_height (ALTO_MOSAICO * 3);
+        caja.pack_start (rejilla, false, false, 0);
         caja.pack_start (cabecera ("Recomendado"), false, false, 0);
         recomendados = new Grid ();
         recomendados.column_homogeneous = true;
@@ -365,21 +370,26 @@ internal class Inicio : Gtk.Window {
         if (leyendo_preferencias)
             return;
         leyendo_preferencias = true;
-        string salida = yield consultar ({ "xfconf-query", "-c", "xfce4-panel", "-p",
-                                           "/plugins/plugin-19/favorites" }, 2000);
-        string[] ids = {};
-        foreach (var linea in salida.split ("\n")) {
-            string id = linea.strip ();
-            if (id.has_suffix (".desktop"))
-                ids += id;
+        try {
+            xfconf = xfconf ?? (yield Bus.get (BusType.SESSION));
+            var respuesta = yield xfconf.call (XFCONF, "/org/xfce/Xfconf", XFCONF, "GetProperty",
+                new Variant ("(ss)", CANAL_PANEL, RUTA_FAVORITOS), null, DBusCallFlags.NONE, 2000);
+            var lista = respuesta.get_child_value (0).get_variant ();
+            if (lista.get_type_string () == "av") {
+                string[] ids = {};
+                for (size_t i = 0; i < lista.n_children (); i++) {
+                    var valor = lista.get_child_value (i).get_variant ();
+                    if (valor.is_of_type (VariantType.STRING) && valor.get_string ().has_suffix (".desktop"))
+                        ids += valor.get_string ();
+                }
+                mostrar_favoritos (ids);
+            }
+        } catch (Error e) {
+            if (DBusError.get_remote_error (e) == XFCONF + ".Error.PropertyNotFound")
+                mostrar_favoritos (favoritos_por_defecto ());
+            else
+                warning ("No se pudieron leer los anclados de Inicio: %s", e.message);
         }
-        if (ids.length == 0)
-            ids = favoritos_por_defecto ();
-        bool cambiaron = !preferencias_cargadas || string.joinv ("\n", favoritos) != string.joinv ("\n", ids);
-        favoritos = ids;
-        preferencias_cargadas = true;
-        if (cambiaron && visible && menu_app == null)
-            rellenar_anclados ();
 
         string id_navegador = (yield consultar ({ "xdg-settings", "get", "default-web-browser" }, 1000)).strip ();
         var nuevo = resolver_navegador (id_navegador);
@@ -459,7 +469,7 @@ internal class Inicio : Gtk.Window {
         boton.get_style_context ().add_class (mosaico ? "app" : "fila");
         boton.get_accessible ().set_name (app.get_display_name ());
         if (mosaico) {
-            boton.set_size_request (96, 84);
+            boton.set_size_request (96, ALTO_MOSAICO);
             var caja = new Box (Orientation.VERTICAL, 6);
             caja.pack_start (icono_app (app, 32), false, false, 0);
             caja.pack_start (etiqueta (app.get_display_name (), null, 0.5f, 11), false, false, 0);
@@ -487,14 +497,96 @@ internal class Inicio : Gtk.Window {
     }
 
     private bool menu_contexto (Button boton, Gdk.EventButton evento, DesktopAppInfo app) {
-        if (evento.button != Gdk.BUTTON_SECONDARY || barra == null)
+        if (evento.button != Gdk.BUTTON_SECONDARY)
             return Gdk.EVENT_PROPAGATE;
+
         var menu = new Gtk.Menu ();
         menu_app = menu;
-        menu.deactivate.connect (() => { menu_app = null; });
-        barra.opcion_anclado_inicio (menu, app);
+        menu.deactivate.connect (() => {
+            menu_app = null;
+            if (visible)
+                presentar ();
+        });
+        bool anclada = false;
+        foreach (var id in favoritos) {
+            if (coincide_anclado (id, app)) {
+                anclada = true;
+                break;
+            }
+        }
+        Barra.opcion (menu, anclada ? "Desanclar de Inicio" : "Anclar a Inicio",
+                      () => cambiar_favorito (app, anclada),
+                      anclada ? "list-remove-symbolic" : "list-add-symbolic");
+        if (barra != null) {
+            Win11Gtk.agregar (menu, new SeparatorMenuItem ());
+            barra.opcion_anclado_inicio (menu, app);
+        }
         Barra.mostrar_menu (menu, boton, evento);
         return Gdk.EVENT_STOP;
+    }
+
+    private DesktopAppInfo? aplicacion_anclada (string id) {
+        if (id == TERMINAL_XFCE) {
+            var terminal = new DesktopAppInfo (TERMINAL_PERSONAL);
+            if (terminal != null)
+                return terminal;
+        }
+        if (id == NAVEGADOR_XFCE && navegador != null)
+            return navegador;
+        return new DesktopAppInfo (id);
+    }
+
+    private bool coincide_anclado (string id, DesktopAppInfo app) {
+        if (id == app.get_id ())
+            return true;
+        var anclada = aplicacion_anclada (id);
+        return anclada != null && clave_app (anclada) == clave_app (app);
+    }
+
+    private void mostrar_favoritos (string[] ids) {
+        if (string.joinv ("\n", favoritos) == string.joinv ("\n", ids))
+            return;
+        favoritos = ids;
+        if (visible) {
+            Idle.add (() => {
+                if (visible && menu_app == null)
+                    rellenar_anclados ();
+                return Source.REMOVE;
+            });
+        }
+    }
+
+    private void cambiar_favorito (DesktopAppInfo app, bool quitar) {
+        var id_app = app.get_id ();
+        if (xfconf == null || id_app == null)
+            return;
+        string[] ids = {};
+        bool encontrada = false;
+        foreach (var id in favoritos) {
+            bool coincide = coincide_anclado (id, app);
+            encontrada = encontrada || coincide;
+            if (!quitar || !coincide)
+                ids += id;
+        }
+        if (encontrada != quitar)
+            return;
+        if (!quitar)
+            ids += id_app;
+        var lista = new VariantBuilder (new VariantType ("av"));
+        foreach (var id in ids)
+            lista.add ("v", new Variant.string (id));
+        try {
+            xfconf.call_sync (XFCONF, "/org/xfce/Xfconf", XFCONF, "SetProperty",
+                new Variant ("(ssv)", CANAL_PANEL, RUTA_FAVORITOS, lista.end ()), null, DBusCallFlags.NONE, 2000);
+            mostrar_favoritos (ids);
+        } catch (Error e) {
+            var aviso = new MessageDialog (this, DialogFlags.MODAL | DialogFlags.DESTROY_WITH_PARENT,
+                                           MessageType.ERROR, ButtonsType.CLOSE,
+                                           "No se pudo guardar el cambio en Inicio.");
+            aviso.secondary_text = e.message;
+            aviso.response.connect (() => { aviso.destroy (); if (visible) presentar (); });
+            aviso.show ();
+        }
     }
 
     private static void vaciar (Container caja) {
@@ -505,30 +597,20 @@ internal class Inicio : Gtk.Window {
     private void rellenar_anclados () {
         vaciar (anclados);
         var apps = new GenericArray<DesktopAppInfo> ();
-        var terminal = new DesktopAppInfo (TERMINAL_PERSONAL);
         var indices = new HashTable<string, uint> (str_hash, str_equal);
-        if (preferencias_cargadas) {
-            foreach (var id in favoritos) {
-                DesktopAppInfo? app = null;
-                if (id == TERMINAL_XFCE)
-                    app = terminal;
-                else if (id == NAVEGADOR_XFCE)
-                    app = navegador;
-                app = app ?? new DesktopAppInfo (id);
-                if (app != null)
-                    agregar_app (apps, indices, app);
-            }
+        foreach (var id in favoritos) {
+            var app = aplicacion_anclada (id);
+            if (app != null)
+                agregar_app (apps, indices, app);
         }
         int n = 0;
         foreach (var app in apps) {
-            if (n == COLUMNAS * 3)
-                break;
             anclados.attach (boton_app (app, true), n % COLUMNAS, n / COLUMNAS, 1, 1);
             n++;
         }
         for (; n < COLUMNAS; n++) {
             var relleno = new Box (Orientation.VERTICAL, 0);
-            relleno.set_size_request (96, 84);
+            relleno.set_size_request (96, ALTO_MOSAICO);
             anclados.attach (relleno, n, 0, 1, 1);
         }
         anclados.show_all ();
