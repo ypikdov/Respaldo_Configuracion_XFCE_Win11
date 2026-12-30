@@ -1,0 +1,54 @@
+{
+  "fecha_captura": "2026-12-30T09:42:36-06:00",
+  "version_xfce_win11": "88fe177df8127b8ba88caa8061e2d2e24a639f95",
+  "arquitectura": "x86_64",
+  "app_red_visible": "false",
+  "prioridad_disco_apt": {
+    "apt-daily.service": "7",
+    "apt-daily-upgrade.service": "7"
+  },
+  "planificador_disco": "none mq-deadline [bfq]",
+  "memoria_sysctl": {
+    "vm.swappiness": "10",
+    "vm.vfs_cache_pressure": "50",
+    "vm.dirty_background_ratio": "5",
+    "vm.dirty_ratio": "10"
+  },
+  "ejecutables_sha256": {
+    "usuario/.local/bin/xfce-win11": "a4b6590cf2ca3a03110638a29dc119f22cca2a7cd25d9db397b2e35807845a33",
+    "usuario/.local/share/xfce-win11/win11_inicio_nativo": "330f83e486a5198556b5cef5cf12a117b7eac70e89c6cb5976e741302703e910",
+    "usuario/.local/share/xfce-win11/win11_ajustes_rapidos_nativo": "393cbac389e85a0d44c086ca53181a9819375700b372664a67040fde7bca417d",
+    "usuario/.local/share/xfce-win11/win11_ventanas_nativo": "5a6da8c3de1f020b930acaab79abac0e627ece9f684e43a3266c69a02753f887",
+    "usuario/.local/share/xfce-win11/win11_estado_nativo": "5e8b40f0238d36a39c1c3aec055379b239c01308a7a6fccb6265d69d08021cbe",
+    "usuario/.local/share/xfce-win11/win11_idioma_nativo": "e19fe3851a32de707628c5c7ac0ea731ec3060a01b85cacb403b0b4b3f66904b",
+    "usuario/.local/share/xfce-win11/win11_control_nativo": "a357d5237bfbf60c9fc0d0baab461131bd67d0185c5b9ba109b4ff9a92e126eb",
+    "usuario/.local/share/xfce-win11/win11_herramientas_nativo": "4754b5d802727cde6e383f0707a6d62eea54e9334126fda3931f7b774e80465e",
+    "usuario/.local/share/xfce-win11/win11_tareas_nativo": "7c8f45bb798c01602ccf811010ab577725e913d2caa9637b2a5c6247853e69cf"
+  },
+  "paquetes": {
+    "xfce4-panel": "4.20.4-1",
+    "xfdesktop4": "4.20.1-1",
+    "xfwm4": "4.20.0-1",
+    "thunar": "4.20.2-1+deb13u1",
+    "xfce4-terminal": "1.1.4-1",
+    "xfce4-genmon-plugin": "4.1.1-1+b3",
+    "xfce4-whiskermenu-plugin": "2.9.2-1",
+    "libglib2.0-0t64": "2.84.4-3~deb13u5",
+    "libwnck-3-0": "43.2-1",
+    "pipewire": "1.4.2-1",
+    "wireplumber": "0.5.8-2",
+    "wsdd2": "1.8.7+dfsg-1.2"
+  },
+  "arranque": {
+    "grub_timeout": "3",
+    "servicios": {
+      "winbind.service": "disabled",
+      "samba-ad-dc.service": "disabled",
+      "wsdd2.service": "enabled"
+    },
+    "temporizadores_retrasados": {
+      "dpkg-db-backup.timer": true,
+      "phpsessionclean.timer": true
+    }
+  }
+}
