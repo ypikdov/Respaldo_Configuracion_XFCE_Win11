@@ -1,0 +1,146 @@
+# Grupos que se pueden elegir al instalar: [nombre] Descripción, y sus paquetes de Debian.
+
+[escritorio] Perfil de XFCE y su compilación
+# Escritorio
+task-xfce-desktop
+xfce4-goodies
+xfce4-panel
+xfce4-whiskermenu-plugin
+xfce4-genmon-plugin
+xfce4-clipman-plugin
+xfce4-xkb-plugin
+xfce4-pulseaudio-plugin
+xfce4-notifyd
+xfce4-screenshooter
+xfce4-terminal
+thunar-archive-plugin
+gvfs-backends
+lightdm-gtk-greeter
+light-locker
+fonts-inter
+fonts-noto-core
+
+# Órdenes que usan los componentes
+network-manager
+network-manager-applet
+pipewire-bin
+pipewire-pulse
+wireplumber
+pavucontrol
+libglib2.0-bin
+libnotify-bin
+x11-utils
+xdg-utils
+pkexec
+orca
+
+# Compilación de los componentes en Vala
+valac
+build-essential
+pkg-config
+libarchive-dev
+libxml2-dev
+libgtk-3-dev
+libwnck-3-dev
+libstartup-notification0-dev
+libxres-dev
+libx11-dev
+libxi-dev
+
+# Red con Windows y rendimiento
+samba
+wsdd2
+preload
+
+[sistema] Idioma, controladores y diagnóstico
+task-spanish
+task-spanish-desktop
+firmware-intel-graphics
+firmware-realtek
+intel-microcode
+synaptic
+cpu-checker
+dmidecode
+ethtool
+hyperfine
+smartmontools
+smem
+sysstat
+zstd
+
+[aplicaciones] Firefox y LibreOffice
+firefox-esr
+firefox-esr-l10n-es-mx
+libreoffice-calc
+libreoffice-draw
+libreoffice-impress
+libreoffice-writer
+
+[desarrollo] Kit de desarrollo: Git, GitHub CLI y bibliotecas
+git
+gh
+curl
+wget
+pkg-config
+libbz2-dev
+libffi-dev
+liblz4-dev
+liblzma-dev
+libreadline-dev
+libsqlite3-dev
+libssl-dev
+
+[c] C y C++
+build-essential
+
+[python] Python 3
+python-is-python3
+python3-full
+python3-pip
+python3-venv
+python3-tk
+tk-dev
+
+[java] Java 21 (JDK)
+openjdk-21-jdk-headless
+
+[go] Go
+golang-go
+
+[rust] Rust y Cargo
+rustc
+cargo
+rustfmt
+
+[php] PHP
+php-cli
+php-curl
+php-mbstring
+php-xml
+php-zip
+
+[node] Node.js
+nodejs
+
+[usb] Android por USB y puertos serie
+android-sdk-platform-tools-common
+libfuse-dev
+libusb-1.0-0-dev
+openssl-provider-legacy
+python3-serial
+python3-usb
+usbutils
+libxcb-cursor0
+libxcb-icccm4
+libxcb-image0
+libxcb-keysyms1
+libxcb-render-util0
+
+[vscode] Visual Studio Code
+code
+
+[github-desktop] GitHub Desktop
+
+[pi-desktop] PI-Desktop
+
+[android-studio] Android Studio (pregunta por sus términos)

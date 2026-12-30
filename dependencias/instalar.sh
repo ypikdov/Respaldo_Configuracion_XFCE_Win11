@@ -4,14 +4,19 @@ set -euo pipefail
 
 carpeta=$(cd -- "$(dirname -- "$0")" && pwd)
 simular=0
-perfil=0
+elegidos=()
 
 ayuda() {
     cat <<'FIN'
-Uso: sudo dependencias/instalar.sh [--simular] [--solo-perfil]
+Uso: sudo dependencias/instalar.sh [OPCIONES]
 
-  --simular      Muestra lo que se instalaría, sin sudo y sin cambios
-  --solo-perfil  Instala solo lo que necesita el perfil de XFCE
+Sin opciones muestra un menú para elegir qué se instala.
+
+  --todo                 Instala todos los grupos
+  --elegir GRUPO,GRUPO   Instala solo los grupos indicados
+  --solo-perfil          Equivale a --elegir escritorio
+  --lista                Muestra los grupos disponibles
+  --simular              Muestra lo que falta, sin sudo y sin cambios
 FIN
 }
 
@@ -20,17 +25,60 @@ fallar() {
     exit 1
 }
 
-for opcion in "$@"; do
-    case $opcion in
-        --simular) simular=1 ;;
-        --solo-perfil) perfil=1 ;;
-        -h|--help) ayuda; exit 0 ;;
-        *) ayuda >&2; fallar "Opción desconocida: $opcion" ;;
-    esac
-done
-
 leer() {
     sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "$carpeta/$1"
+}
+
+paquetes_de() {
+    leer grupos.txt | awk -v grupo="[$1]" '/^\[/ { dentro = ($1 == grupo); next } dentro { print $1 }'
+}
+
+elegido() {
+    [[ " ${elegidos[*]} " == *" $1 "* ]]
+}
+
+mapfile -t grupos < <(leer grupos.txt | sed -n 's/^\[\([a-z-]*\)\].*/\1/p')
+mapfile -t nombres < <(leer grupos.txt | sed -n 's/^\[[a-z-]*\] *//p')
+
+while [ $# -gt 0 ]; do
+    case $1 in
+        --simular) simular=1 ;;
+        --todo) elegidos=("${grupos[@]}") ;;
+        --solo-perfil) elegidos=(escritorio) ;;
+        --elegir)
+            [ -n "${2:-}" ] || fallar "Indica los grupos después de --elegir."
+            IFS=, read -r -a elegidos <<<"$2"
+            shift
+            ;;
+        --lista)
+            for i in "${!grupos[@]}"; do
+                printf '%-16s %s\n' "${grupos[i]}" "${nombres[i]}"
+            done
+            exit 0
+            ;;
+        -h|--help) ayuda; exit 0 ;;
+        *) ayuda >&2; fallar "Opción desconocida: $1" ;;
+    esac
+    shift
+done
+for grupo in "${elegidos[@]}"; do
+    [[ " ${grupos[*]} " == *" $grupo "* ]] || fallar "No existe el grupo «$grupo». Consulta --lista."
+done
+
+elegir_en_menu() {
+    local opciones=() respuesta i
+    if [ ! -t 0 ] || ! command -v whiptail >/dev/null; then
+        fallar "No se puede mostrar el menú. Usa --todo o --elegir; --lista muestra los grupos."
+    fi
+    for i in "${!grupos[@]}"; do
+        opciones+=("${grupos[i]}" "${nombres[i]}" ON)
+    done
+    respuesta=$(whiptail --title "Instalar programas" --separate-output --ok-button Instalar \
+        --cancel-button Cancelar --checklist \
+        "Marca con la barra espaciadora lo que quieres instalar. Tab pasa a los botones." \
+        22 76 13 "${opciones[@]}" 3>&1 1>&2 2>&3) || fallar "Instalación cancelada. No se cambió nada."
+    [ -n "$respuesta" ] || fallar "No elegiste ningún grupo. No se cambió nada."
+    mapfile -t elegidos <<<"$respuesta"
 }
 
 instalado() {
@@ -88,61 +136,70 @@ instalar_android_studio() {
     fallar "Este instalador está preparado para Debian 13 (trixie)."
 [ "$(dpkg --print-architecture)" = amd64 ] || fallar "Este instalador requiere un equipo amd64."
 
-mapfile -t paquetes < <(leer perfil.txt; [ "$perfil" = 1 ] || leer programas.txt)
-externos=()
-descargas=()
-if [ "$perfil" = 0 ]; then
-    mapfile -t externos < <(leer externos.txt)
-    mapfile -t descargas < <(leer descargas.txt)
+if [ "$simular" = 1 ]; then
+    [ "${#elegidos[@]}" -gt 0 ] || elegidos=("${grupos[@]}")
+else
+    [ "$(id -u)" = 0 ] || fallar "Ejecuta este instalador con sudo. Puedes consultar el plan con --simular."
+    [ "${#elegidos[@]}" -gt 0 ] || elegir_en_menu
 fi
+
+paquetes=()
+descargas=()
+for grupo in "${elegidos[@]}"; do
+    # El paquete de Visual Studio Code se instala después de añadir su repositorio.
+    [ "$grupo" = vscode ] || mapfile -t -O "${#paquetes[@]}" paquetes < <(paquetes_de "$grupo")
+    mapfile -t -O "${#descargas[@]}" descargas < <(leer descargas.txt | awk -v grupo="$grupo" '$1 == grupo')
+done
 
 if [ "$simular" = 1 ]; then
     faltan=()
-    for paquete in "${paquetes[@]}" "${externos[@]}"; do
+    revisar=("${paquetes[@]}")
+    if elegido vscode; then
+        revisar+=(code)
+    fi
+    for linea in "${descargas[@]}"; do
+        revisar+=("${linea%% *}")
+    done
+    for paquete in "${revisar[@]}"; do
         instalado "$paquete" || faltan+=("$paquete")
     done
-    for linea in "${descargas[@]}"; do
-        instalado "${linea%% *}" || faltan+=("${linea%% *}")
-    done
-    if [ "$perfil" = 0 ] && [ ! -x "$estudio/bin/studio" ]; then
+    if elegido android-studio && [ ! -x "$estudio/bin/studio" ]; then
         faltan+=(android-studio)
     fi
-    echo "Paquetes en las listas: $((${#paquetes[@]} + ${#externos[@]} + ${#descargas[@]}))"
+    echo "Grupos: ${elegidos[*]}"
     echo "Faltan ${#faltan[@]}: ${faltan[*]:-ninguno}"
     exit 0
 fi
 
-[ "$(id -u)" = 0 ] || fallar "Ejecuta este instalador con sudo. Puedes consultar el plan con --simular."
 export DEBIAN_FRONTEND=noninteractive
+temporal=$(mktemp -d -p /var/tmp)
+trap 'rm -rf "$temporal"' EXIT
+chmod 755 "$temporal"
 
 apt-get update
 apt-get install -y ca-certificates curl "${paquetes[@]}"
 
-if [ "$perfil" = 0 ]; then
-    for clave in "$carpeta"/fuentes/*.gpg; do
-        destino=/usr/share/keyrings/$(basename "$clave")
-        [ -e "$destino" ] || install -m 644 "$clave" "$destino"
-    done
-    for fuente in "$carpeta"/fuentes/*.sources; do
-        destino=/etc/apt/sources.list.d/$(basename "$fuente")
-        [ -e "$destino" ] || install -m 644 "$fuente" "$destino"
-    done
+if elegido vscode; then
+    [ -e /usr/share/keyrings/microsoft.gpg ] ||
+        install -m 644 "$carpeta/fuentes/microsoft.gpg" /usr/share/keyrings/microsoft.gpg
+    [ -e /etc/apt/sources.list.d/vscode.sources ] ||
+        install -m 644 "$carpeta/fuentes/vscode.sources" /etc/apt/sources.list.d/vscode.sources
     apt-get update
-    apt-get install -y "${externos[@]}"
+    apt-get install -y code
+fi
 
-    temporal=$(mktemp -d -p /var/tmp)
-    trap 'rm -rf "$temporal"' EXIT
-    chmod 755 "$temporal"
-    for linea in "${descargas[@]}"; do
-        read -r nombre suma direccion <<<"$linea"
-        if instalado "$nombre"; then
-            continue
-        fi
-        curl -fL --retry 3 -o "$temporal/$nombre.deb" "$direccion"
-        echo "$suma  $temporal/$nombre.deb" | sha256sum -c - ||
-            fallar "La descarga de $nombre no coincide con su suma. No se instaló."
-        apt-get install -y "$temporal/$nombre.deb"
-    done
+for linea in "${descargas[@]}"; do
+    read -r nombre suma direccion <<<"$linea"
+    if instalado "$nombre"; then
+        continue
+    fi
+    curl -fL --retry 3 -o "$temporal/$nombre.deb" "$direccion"
+    echo "$suma  $temporal/$nombre.deb" | sha256sum -c - ||
+        fallar "La descarga de $nombre no coincide con su suma. No se instaló."
+    apt-get install -y "$temporal/$nombre.deb"
+done
+
+if elegido android-studio; then
     instalar_android_studio
 fi
 
