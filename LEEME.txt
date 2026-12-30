@@ -77,6 +77,14 @@ servicios, arranque y USB está en `estado_sistema.json` y en la sección
 `sistema/` del archivo comprimido para consulta. La restauración visual
 excluye también las tareas de precarga de la cuenta.
 
+## Dependencias y programas
+
+`dependencias/instalar.sh` instala en Debian 13 los paquetes del perfil y los
+programas del equipo. Consulta `dependencias/LEEME.md`.
+
+    dependencias/instalar.sh --simular
+    sudo dependencias/instalar.sh
+
 ## Mantenimiento del sistema
 
 Las operaciones de mantenimiento son independientes del perfil del
